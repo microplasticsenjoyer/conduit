@@ -5,7 +5,7 @@
 const DISCORD_API = "https://discord.com/api/v10";
 
 // Must exactly match the redirect registered on the Discord application.
-export const DISCORD_REDIRECT_URI = "https://met0.trade/discord/callback";
+export const DISCORD_REDIRECT_URI = "https://YOUR-WEBSITE-HERE.COM/discord/callback";
 
 // fetch wrapper that retries once or twice on a 429 rate-limit. `auth` selects
 // the Authorization scheme: { botToken } for guild operations, { bearerToken }
