@@ -1,31 +1,177 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "Conduit",
+  "name": "conduit",
   "compatibility_date": "2024-09-23",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "./dist/_worker.js/index.js",
+  "main": "./worker/index.js",
+  // No preview URLs. Branch builds still upload a version (it stays
+  // promotable from the Deployments list), but nobody can browse to it. A
+  // version runs with this Worker's production secrets — the Supabase service
+  // key, the Discord bot token, the stored Director token — so an unmerged
+  // branch must never be reachable on the web. Workers Builds and every
+  // `wrangler deploy` re-apply this; a dashboard toggle alone would revert.
+  "preview_urls": false,
+  "triggers": {
+    // Five schedules, because the Workers FREE plan allows only 50 subrequests
+    // per invocation and Supabase calls count toward it (they're fetch()).
+    // Running every job in one tick meant a warzone refresh + a Discord sweep +
+    // a killmail burst could coincide well past that ceiling; each cron fires
+    // its own invocation, so splitting them gives each its own budget.
+    //
+    // The split is also load-bearing for a second, sharper reason: every job
+    // that uses the stored Director token goes through getStoredDirectorToken,
+    // which claims a refresh lock and returns null to the loser (EVE rotates
+    // refresh tokens on use, so two concurrent refreshes would kill the grant).
+    // Two token users in ONE invocation means one of them silently no-ops every
+    // tick. The killboard ingest, the Discord sweep and the doctrine-sales
+    // ingest are therefore on three different schedules, deliberately.
+    //
+    // Cloudflare allows 5 cron triggers per ACCOUNT on free, and as of 0.104.0
+    // ALL FIVE ARE USED. A sixth always-on job must share a tick. If it uses
+    // the stored Director token it must be sequenced *after* an existing token
+    // job inside one invocation and never run concurrently with one — the
+    // refresh lock releases before getStoredDirectorToken returns, so
+    // sequential is safe and parallel is a permanent silent no-op.
+    //
+    //   */5     — warzone refresh (keeps warzone_history snapshots flowing so
+    //             the tab's 15m/1h/24h deltas populate without anyone holding
+    //             the page open; a cheap no-op while the 15m TTL is fresh)
+    //             + killboard ingest (~1 ESI page unless there are new kills)
+    //   2-59/5  — the Discord role-sync sweep, the heaviest and least urgent
+    //             job, alone on its own budget
+    //   3-59/5  — the Map tab's hourly activity snapshot. Idle ticks are two
+    //             reads, but the once-an-hour capture is ~15 subrequests
+    //             (chunked upserts of ~5k systems), and it can't be scheduled
+    //             around: it has to be running when ESI publishes. On its own
+    //             budget it can never be the call that pushes another job over.
+    //   4 (hourly, minute 4; was 4-59/5 until 0.117.1) — the doctrine sales
+    //             ingest. Self-gated to one run a day, so almost every firing
+    //             is a single indexed read — but when it does run it pulls up
+    //             to three ESI contract pages, which is exactly the kind of
+    //             periodic burst that shouldn't land on a tick already carrying
+    //             the warzone refresh.
+    //             ALSO the EVE-Scout Thera/Turnur watch (~4 subrequests), which
+    //             is why the tick is hourly rather than daily: alerts go out
+    //             within the hour of a hole being scanned. It
+    //             shares this tick instead of taking the account's last free
+    //             cron slot, and it's the one job that safely can: the reason
+    //             the other three are separated is getStoredDirectorToken's
+    //             refresh lock, and this one uses no EVE token at all.
+    //
+    //   6,36 (twice an hour; was 5-59/5 until 0.117.1, which landed on the
+    //             same minutes as the */5 killboard ingest — both Director-token
+    //             users. Minutes 1/6 mod 5 are the only ones no other schedule
+    //             uses.) — the corp outflow ingest (Admin → Outflow): corp wallet
+    //             journal, hangar asset snapshots, ALSC container logs and role
+    //             change history. Alone, and this is the one job where that is
+    //             about DATA LOSS rather than tidiness: ESI serves container
+    //             logs for seven days and the journal for thirty, so a run that
+    //             overruns the subrequest cap does not error loudly — it
+    //             truncates, and what it truncates cannot be re-fetched. Each
+    //             feed is TTL-gated to once a day, so most ticks are two reads.
+    //             Shared, second and on one budget, with the member character
+    //             sweep (daily per character, two or three characters a tick —
+    //             twice an hour covers ~100 a day).
+    //
+    // worker/index.js dispatches on event.cron — keep these five in sync with
+    // it (DISCORD_SWEEP_CRON / MAP_SNAPSHOT_CRON / SALES_INGEST_CRON /
+    // OUTFLOW_INGEST_CRON there).
+    "crons": ["*/5 * * * *", "2-59/5 * * * *", "3-59/5 * * * *", "4 * * * *", "6,36 * * * *"]
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Run the worker first for the SPA document request (so it can rewrite
+    // index.html's <meta> tags for content-aware link previews — see
+    // worker/index.js + functions/_meta.js) and for every API route (so the
+    // Pages Functions handle /api/* instead of the assets layer swallowing them
+    // with the SPA fallback). Listing run_worker_first switches all *unlisted*
+    // paths to assets-first/SPA-fallback with the worker skipped, so /api/* must
+    // be enumerated here or those calls return index.html. Images, the
+    // manifest and client-side SPA routes like /discord/callback stay on their
+    // normal assets-first path; the build output and fonts are listed (see the
+    // note inside the list). The rest are short links (functions/_shortlinks.js):
+    // "/f/*" for Fleet Comp codes, then "/<page>" + "/<page>/*" for every name
+    // in PAGE_PATHS (your-site.example/srp → ?tab=srp). Unlisted, the SPA fallback
+    // would answer them with the landing page and the redirect would never
+    // run — worker/cron.test.js holds this list to PAGE_PATHS. Cloudflare
+    // allows at most 100 entries.
+    "run_worker_first": [
+      "/", "/api/*", "/f/*",
+      // Long-cached static files (0.133.1). public/_headers gives these a
+      // long Cache-Control, which is only safe if a MISSING file is a 404
+      // rather than the SPA fallback's index.html — so the worker serves them
+      // (functions/_assets.js). functions/_assets.test.js holds this pair to
+      // the _headers rules.
+      "/assets/*", "/fonts/*",
+      "/home", "/home/*",
+      "/appraise", "/appraise/*",
+      "/lp", "/lp/*",
+      "/build", "/build/*",
+      "/industry", "/industry/*",
+      "/inventory", "/inventory/*",
+      "/doctrines", "/doctrines/*",
+      "/fleets", "/fleets/*",
+      "/srp", "/srp/*",
+      "/pvp", "/pvp/*",
+      "/hunter", "/hunter/*",
+      "/hunt", "/hunt/*",
+      "/killboard", "/killboard/*",
+      "/warzone", "/warzone/*",
+      "/map", "/map/*",
+      "/thera", "/thera/*",
+      "/pochven", "/pochven/*",
+      "/jump", "/jump/*",
+      "/route", "/route/*",
+      "/routes", "/routes/*",
+      "/finances", "/finances/*",
+      "/forum", "/forum/*",
+      "/profile", "/profile/*",
+      "/admin", "/admin/*",
+      "/about", "/about/*"
+    ]
   },
   "vars": {
     "SUPABASE_URL": "https://REPLACE_ME.supabase.co",
     "SUPABASE_ANON_KEY": "REPLACE_ME",
     "EVE_CLIENT_ID": "REPLACE_ME",
     "EVE_CORP_ID": "REPLACE_ME",
-    // Comma-separated character IDs allowed to approve/reject SRP losses,
-    // edit the trust fund, and other leadership writes. Empty or unset =
-    // no one can write (read-only mode). Closed by default — fail-secure.
+    // Comma-separated character IDs allowed to edit the trustfund and
+    // approve/reject SRP losses. Empty or unset = no one can write
+    // (read-only mode). Closed by default — fail-secure.
     "EVE_LEADERSHIP_IDS": "REPLACE_ME",
     // Discord application + guild for the Profile tab's role sync. Fill these
-    // in after creating the Discord app (see CLAUDE.md or README setup notes).
+    // in after creating the Discord app (see CONTRIBUTING.md / setup notes).
     "DISCORD_CLIENT_ID": "REPLACE_ME",
-    "DISCORD_GUILD_ID": "REPLACE_ME"
+    "DISCORD_GUILD_ID": "REPLACE_ME",
+    // Channel the EVE-Scout Thera/Turnur watch posts alerts into. OPTIONAL:
+    // empty means the Thera tab still works and watch rules can still be
+    // written, they just never ping — no errors, no half-state. A channel ID is
+    // not a secret (right-click the channel → Copy Channel ID with Developer
+    // Mode on). The bot needs THREE permissions here: "View Channel",
+    // "Send Messages" and "Embed Links" — alerts are embeds, and Discord 403s
+    // an embed from a bot lacking the last one. See README → Discord bot setup.
+    "EVE_SCOUT_CHANNEL_ID": "",
+    // Channel SRP decisions post into (approved / rejected / paid — the pilot
+    // is @mentioned when they've linked Discord). OPTIONAL, same rules as
+    // EVE_SCOUT_CHANNEL_ID: empty means SRP works exactly as before and just
+    // never pings. Same three bot permissions.
+    "SRP_CHANNEL_ID": "",
+    // Channel the in-house killboard posts new kills + losses into as they are
+    // ingested by the 5-minute cron (never from the one-time zKill backfill).
+    // OPTIONAL: empty means no kill feed. Same three bot permissions.
+    "KILLBOARD_CHANNEL_ID": "",
+    // Cloudflare account whose Workers analytics Admin → Usage reads. OPTIONAL:
+    // empty here means the Usage panel shows the Supabase half only (which is
+    // the limit this site hits first) and explains how to turn the rest on.
+    // Find it on the Cloudflare dashboard's Workers & Pages overview.
+    "CLOUDFLARE_ACCOUNT_ID": ""
   }
   // Secrets (set via wrangler secret put):
   //   SUPABASE_SERVICE_KEY
   //   DISCORD_CLIENT_SECRET    — Discord OAuth client secret (for /api/discord/link)
   //   DISCORD_BOT_TOKEN        — Discord bot token (for guild role writes)
-  //   CRON_SECRET              — shared secret guarding the Phase 2 sweep endpoint
+  //   CLOUDFLARE_API_TOKEN     — OPTIONAL, for Admin → Usage. Needs exactly one
+  //                              permission: Account → Account Analytics → Read.
 }
