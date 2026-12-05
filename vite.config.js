@@ -1,17 +1,13 @@
-import { readFileSync } from "node:fs";
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
 
-// Single source of truth for the app version: package.json. Injected at build
-// time so the footer never drifts from the published version.
-const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
-
+// Unit tests target pure logic (parsers, formatters, role/tier rules) so they
+// run in plain Node — no jsdom needed. A short per-test timeout means a runaway
+// loop (e.g. the old shared-regex markdown hang) fails fast instead of stalling.
 export default defineConfig({
-  plugins: [react()],
-  define: {
-    __APP_VERSION__: JSON.stringify(pkg.version),
-  },
-  build: {
-    outDir: "dist",
+  test: {
+    environment: "node",
+    globals: true,
+    testTimeout: 5000,
+    include: ["src/**/*.test.js", "functions/**/*.test.js", "worker/**/*.test.js"],
   },
 });
