@@ -1,0 +1,327 @@
+.wrap { display: flex; flex-direction: column; gap: 1.1rem; }
+
+
+.controls { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+/* Window picker — a segmented row rather than a dropdown, so every option and
+   the current one are visible without opening anything. */
+.windows { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-input); }
+.window,
+.windowOn {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.window:last-child, .windowOn:last-child { border-right: 0; }
+.window:hover { color: var(--text); }
+.windowOn { background: var(--accent); color: var(--on-accent); }
+.btn { composes: uiBtn from global; padding: 0.4rem 0.9rem; }
+
+.stamp { color: var(--text-dim); font-size: var(--fs-sm); }
+.dim { color: var(--text-dim); }
+.note { color: var(--warning); font-size: var(--fs-md); margin: 0; }
+.error { composes: errorBanner from global; }
+
+/* ── Headline tiles ── */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+/* ── Gauge row ── */
+.gauges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  padding: 0.4rem 0.6rem;
+}
+.gauges > * { flex: 1 1 9rem; }
+
+/* Activity row: the bar chart and the hourly heatmap share one line, each
+   half. They wrap to a stack below ~62rem; when only one renders it grows to
+   full width. min-width:0 lets the heatmap's own scroll take over instead of
+   forcing the row wider. */
+.activityRow { display: flex; flex-wrap: wrap; gap: 1.1rem; }
+.activityRow > * { flex: 1 1 26rem; min-width: 0; }
+
+/* ── Panels ── */
+/* Stretch, so the two cards in a row end on the same line. */
+.cols2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: stretch;
+}
+@media (max-width: 900px) {
+  .cols2 { grid-template-columns: 1fr; }
+}
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  padding: 0.7rem 0.9rem 0.8rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.colHead {
+  composes: sectionTitle from global;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+/* Last resort when a table still can't fit its card: it scrolls inside the
+   card instead of spilling past the border. */
+.tableScroll { overflow-x: auto; max-width: 100%; }
+.caption { color: var(--text-dim); font-family: var(--font-mono); font-size: var(--fs-xs); margin: 0; }
+
+/* ── Tables (leaderboard, hull performance) ── */
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
+.table th, .table td { padding: 0.4rem 0.55rem; border-bottom: 1px solid var(--border); }
+.table th {
+  color: var(--text-dim);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: var(--fs-xs);
+  background: var(--bg-input);
+  border-bottom: 1px solid var(--accent-dim);
+  white-space: nowrap;
+}
+.table tbody tr:hover { background: var(--bg-input); }
+/* Every cell sits centered under its header — the global dataTable rule, and
+   what the rest of the app's tables do. Tabular figures keep a centered
+   column of numbers lined up digit for digit. */
+.table th, .table td { text-align: center; vertical-align: middle; }
+.numCol { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pilotCol { min-width: 0; }
+.rankCol { width: 2.4rem; color: var(--text-faint); font-family: var(--font-mono); }
+/* Portrait + name as one fixed-width block, centered under the header: the
+   block is centered, the names inside it start on one line, so the portraits
+   form a column instead of zig-zagging with each name's length. */
+.pilotCell {
+  display: inline-grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 15rem;
+  max-width: 100%;
+  text-align: left;
+}
+/* The sort arrow takes its width whether or not it shows, so picking a column
+   doesn't nudge its header off center. */
+.sortMark { display: inline-block; width: 0.9em; text-align: left; margin-left: 0.15em; }
+.portrait { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-input); flex: none; }
+.charLink { color: var(--accent); text-decoration: none; font-family: var(--font-mono); white-space: nowrap; }
+.charLink:hover { text-decoration: underline; }
+.charLinkBtn {
+  composes: charLink;
+  text-align: left;
+  justify-self: start;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: inherit;
+}
+.altBadge {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  cursor: help;
+}
+.iskLostCell { color: var(--danger); }
+.iskDestroyedCell { color: var(--sell); }
+.hullName { font-family: var(--font-mono); color: var(--text-bright); }
+
+/* A header's full label, and the short one a phone shows instead. */
+.short { display: none; }
+.full { display: inline; }
+
+/* Efficiency bar with a break-even tick at 50%. */
+.eff { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
+.effTrack { position: relative; display: inline-block; width: 3.6rem; height: 0.5rem; background: var(--bg-input); border-radius: 2px; overflow: hidden; }
+.table tbody tr:hover .effTrack { background: var(--bg-panel); }
+.effFill { display: block; height: 100%; border-radius: 2px; }
+.effGood { background: var(--sell); }
+.effBad { background: var(--danger); }
+.effTick { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--text-bright); opacity: 0.7; }
+.effNum { min-width: 2.6rem; text-align: right; color: var(--text); }
+
+/* ── Bar lists (systems, matchups) ── */
+.classList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.classBarWrap { display: block; background: var(--bg-input); border-radius: 2px; height: 0.5rem; overflow: hidden; }
+.classBar { display: block; height: 100%; border-radius: 0 3px 3px 0; min-width: 0; }
+.barSell { background: var(--sell); }
+.barLoss { background: var(--danger); }
+.classCount { text-align: right; color: var(--text); font-family: var(--font-mono); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+
+.geoRow {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) 5.6rem;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.25rem 0.3rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.rowBtn { cursor: pointer; }
+.rowBtn:hover { background: var(--bg-input); }
+.rowBtn:hover .classBarWrap { background: var(--bg-panel); }
+.geoName {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  color: var(--text);
+  min-width: 0;
+}
+.geoRegion { font-size: var(--fs-2xs); color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Kills over losses, a 2px gap apart, on one shared scale. */
+.geoBars { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 2px; margin-right: 0.3rem; }
+.geoCount { display: flex; justify-content: flex-end; gap: 0.7rem; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.matchGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.9rem; }
+@media (max-width: 560px) { .matchGrid { grid-template-columns: 1fr; } }
+.entityCol { min-width: 0; }
+.entityHead { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); margin-bottom: 0.35rem; }
+.entityRow {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 1.8rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.3rem;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+/* The same row as a button (it opens the Lookup rather than leaving the site). */
+.entityRowBtn { width: 100%; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.entityRow:hover { background: var(--bg-input); }
+.entityRow:hover .classBarWrap { background: var(--bg-panel); }
+.logo { width: 26px; height: 26px; border-radius: 3px; background: var(--bg-input); }
+.entityBody { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+/* Marks a row that is a corporation on its own (not in an alliance). */
+.corpTag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border-bright);
+  border-radius: 999px;
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+  vertical-align: middle;
+}
+.entityName { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text); line-height: 1.25; overflow-wrap: anywhere; }
+
+/* Space-type split as one stacked bar — the share of engagements per security
+   class, which is a proportion of a whole and so reads better than four bars. */
+.secBar {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 1.15rem;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.secSeg { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; }
+.secLabel { font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--on-accent); white-space: nowrap; padding: 0 0.2rem; }
+.sec_high { background: var(--sell-dim); }
+.sec_low  { background: var(--warning); }
+.sec_null { background: var(--danger); }
+.sec_wh   { background: var(--insurgency); }
+.sec_unknown { background: var(--border-bright); }
+/* Legend for the space-type split — carries the names the narrow segments
+   can't hold without truncating to nonsense. */
+.secLegend { display: flex; flex-wrap: wrap; gap: 0.15rem 0.75rem; }
+.secKey { display: inline-flex; align-items: center; gap: 0.3rem; font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-dim); }
+.secDot { width: 0.55rem; height: 0.55rem; border-radius: 2px; display: inline-block; }
+
+/* Tablets and small laptops (a 641–1100px screen; ≥768px is zoomed ×1.25):
+   the full-width leaderboard takes the phone's compact pilot cell (no
+   portrait, the name wrapping in its own cell) and short headers, and cells
+   give up some padding, so every column fits without scrolling. A viewport
+   query, not a container one: the leaderboard spans the page, and a size
+   container would become the containing block of its InfoTips' fixed
+   popovers and throw them off their buttons. */
+@media (max-width: 1100px) {
+  .table th, .table td { padding: 0.4rem 0.35rem; }
+  .table th { letter-spacing: 0; }
+  .portrait { display: none; }
+  .pilotCell { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.35rem; width: auto; text-align: center; }
+  .charLink { white-space: normal; }
+  .charLinkBtn { text-align: center; }
+  .full { display: none; }
+  .short { display: inline; }
+}
+
+/* Hull performance sits in a half-width card from 900px up, which no viewport
+   query can see, so its wrapper (which holds no InfoTip) is a size container.
+   In a narrow card the efficiency figure stands alone without its bar,
+   headers take their short labels and wrap, and cells drop a font step and
+   some padding: it fits down to about 330px. Tablets and up only — a phone
+   keeps its own rules below. */
+.hullFit { container-type: inline-size; }
+@media (min-width: 641px) {
+  @container (max-width: 520px) {
+    .hullFit .table { font-size: var(--fs-sm); }
+    .hullFit .table th, .hullFit .table td { padding: 0.4rem 0.15rem; }
+    .hullFit .table th { letter-spacing: 0; white-space: normal; }
+    .hullFit .effTrack { display: none; }
+    .hullFit .effNum { min-width: 0; }
+    .hullFit .full { display: none; }
+    .hullFit .short { display: inline; }
+  }
+}
+
+/* ── Mobile (phones) ── */
+@media (max-width: 640px) {
+  /* Two by two — four across squeezes the figures, three-and-one orphans one. */
+  .statGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+  .window, .windowOn { padding: 0.35rem 0.5rem; }
+  .table th, .table td { padding: 0.35rem 0.2rem; }
+  .table th { letter-spacing: 0; }
+  .sortMark { width: auto; margin-left: 0; }
+  .effNum { min-width: 0; }
+  /* ISK lost drops off a phone so the leaderboard fits without scrolling
+     sideways; it is on the pilot's own page. */
+  .hideSm { display: none; }
+  .effTrack { display: none; }
+  .geoRow { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) 4.6rem; }
+}
+@media (max-width: 640px) {
+  /* Let names and headers wrap so the trimmed leaderboard fits a phone. */
+  .charLink { white-space: normal; }
+  .table th { white-space: normal; }
+  .portrait { display: none; }
+  /* No portrait column on a phone: the name wraps inside its own cell and the
+     +N badge sits under it, rather than a fixed-width block the column can't hold. */
+  .pilotCell { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.35rem; width: auto; text-align: center; }
+  .charLinkBtn { text-align: center; }
+  .full { display: none; }
+  .short { display: inline; }
+  .rankCol { width: 1.4rem; }
+}
+
+/* Phones: 40px touch targets (0.162.0; --tap is 0 on desktop). */
+.window, .windowOn, .charLinkBtn { min-height: var(--tap); }

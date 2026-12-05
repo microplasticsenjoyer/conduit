@@ -1,0 +1,124 @@
+.chart {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.9rem 0.7rem;
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.label { composes: sectionTitle from global; }
+.headRight { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.legend { display: flex; gap: 0.9rem; font-family: var(--font-mono); font-size: var(--fs-sm); }
+
+/* Count / ISK toggle — the ISK view is the efficiency trend over time. */
+.modes { display: flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.mode,
+.modeOn {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 0.15rem 0.5rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--text-dim);
+}
+.mode:hover { color: var(--text); }
+.modeOn { background: var(--accent); color: var(--on-accent); }
+
+.dim { color: var(--text-dim); }
+.legItem { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--text-dim); }
+.swatch { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; flex: none; }
+.swKills { background: var(--sell); }
+.swLosses { background: var(--danger); }
+.swEff { background: var(--accent); }
+
+/* flex:1 + centering so that when the chart sits beside the taller hourly
+   heatmap (stretched to equal height), the plot centers in the panel instead
+   of clinging to the top with dead space below. */
+.plot {
+  width: 100%;
+  line-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  padding-bottom: 1.1rem; /* room for the axis strip */
+  touch-action: pan-y;
+}
+.plot svg { width: 100%; display: block; }
+
+/* Scale labels, so the y-scale is readable rather than implied. Ink, not the
+   series color — the bars carry the color. */
+.yLabel {
+  position: absolute;
+  right: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  line-height: 1;
+  pointer-events: none;
+}
+.yTop { top: 0; }
+.yMid { top: calc(50% - 1.1rem); }
+.yBottom { bottom: 1.2rem; }
+
+.grid { stroke: var(--border); stroke-width: 1; opacity: 0.55; }
+.baseline { stroke: var(--border-bright); stroke-width: 1; }
+/* The 50% mark in the efficiency view — the line the trend is read against. */
+.refLine { stroke: var(--text-faint); stroke-width: 1; stroke-dasharray: 4 4; }
+.band { fill: var(--text); opacity: 0.06; }
+
+.barKills { fill: var(--sell); }
+.barLosses { fill: var(--danger); }
+.effLine { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.effDot { fill: var(--accent); stroke: var(--bg-panel); stroke-width: 2; }
+
+/* Time axis. Ticks are absolutely positioned at their band's center so a label
+   sits under the bucket it names; the first and last are nudged inside the box. */
+.axis { position: absolute; left: 0; right: 0; bottom: 0; height: 1rem; }
+.tick {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  white-space: nowrap;
+  line-height: 1;
+}
+.tick:first-child { transform: none; }
+.tick:last-child { transform: translateX(-100%); }
+
+.tip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 2;
+  color: var(--text);
+}
+.tipTime { color: var(--text-dim); }
+.tipRow { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+/* Phones: 40px touch targets (0.162.0; --tap is 0 on desktop). */
+.mode, .modeOn { min-height: var(--tap); }

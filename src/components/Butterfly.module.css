@@ -1,0 +1,62 @@
+.wrap { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.title { composes: sectionTitle from global; margin: 0; }
+.dim { color: var(--text-dim); }
+
+.legend,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem;
+}
+.legend { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.legLeft, .legRight { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legLeft { justify-content: flex-end; }
+.swatch { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; flex: none; }
+
+.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.name { font-family: var(--font-mono); font-size: var(--fs-md); color: var(--text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.half {
+  display: grid;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.2rem 0.25rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+.halfLeft { grid-template-columns: 2rem minmax(0, 1fr); }
+.halfRight { grid-template-columns: minmax(0, 1fr) 2rem; }
+.clickable { cursor: pointer; }
+.clickable:hover { background: var(--bg-input); }
+.clickable:hover .count { color: var(--text-bright); }
+
+.track { display: flex; height: 0.8rem; min-width: 0; }
+.halfLeft .track { justify-content: flex-end; }
+/* Rounded at the data end only; square against the spine. */
+.bar { display: block; height: 100%; }
+.halfLeft .bar { border-radius: 3px 0 0 3px; }
+.halfRight .bar { border-radius: 0 3px 3px 0; }
+
+.count, .countZero { font-family: var(--font-mono); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.count { color: var(--text); }
+.countZero { color: var(--text-faint); }
+.halfLeft .count, .halfLeft .countZero { text-align: right; }
+
+/* The tab's color vocabulary: green = kills, red = our losses, orange = us,
+   blue = them. */
+.tone_sell { background: var(--sell); }
+.tone_loss { background: var(--danger); }
+.tone_ours { background: var(--accent); }
+.tone_theirs { background: var(--buy); }
+
+@media (max-width: 640px) {
+  .legend, .row { grid-template-columns: minmax(0, 1fr) 6.6rem minmax(0, 1fr); gap: 0.2rem; }
+  .name { font-size: var(--fs-sm); }
+}

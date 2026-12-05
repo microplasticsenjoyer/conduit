@@ -1,0 +1,97 @@
+/* Fitting wheel — the in-game-style circle on a kill mail's detail page. */
+
+/* Centred in whatever column it lands in, and never wider than it was drawn —
+   the slot boxes are sized in viewBox units, so stretching it past WHEEL.size
+   just makes a soft, oversized circle. Keep this in step with that constant. */
+.wrap { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; margin: 0 auto 1.1rem; max-width: 440px; }
+
+.svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
+
+/* Hull backdrop. The ring reads as the fitting window's inner bezel. */
+.hullRing {
+  fill: var(--bg-input);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+/* The guide each rack's slots sit on. The racks are packed a few degrees apart,
+   so the arcs read as one ring broken at the rack boundaries — which is what
+   says "these three belong to the same fit" while still grouping them. */
+.arc {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+  opacity: 0.8;
+}
+
+/* The inner labels sit in the narrow band between the bezel and the rig slots,
+   so they carry the same background halo the stack counts do — a name that has
+   to be read against whatever it lands on is a name nobody reads. */
+.rackLabel {
+  fill: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: var(--bg-panel);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.slotBox {
+  fill: var(--bg-panel);
+  stroke: var(--border);
+  stroke-width: 1;
+  transition: stroke 0.12s ease, fill 0.12s ease;
+}
+.slotFilled .slotBox { stroke: var(--accent-dim); }
+.slotEmpty .slotBox { stroke: var(--border); stroke-dasharray: 3 3; opacity: 0.6; }
+/* Dropped loot is the half of a kill somebody can go collect, so it gets the
+   same green the itemised list marks it with rather than a separate colour. */
+.slotDropped .slotBox { stroke: var(--sell); }
+.slot:hover .slotBox { fill: color-mix(in srgb, var(--bg-panel) 80%, var(--accent) 12%); stroke: var(--accent); }
+
+/* Ammo sits one ring in from the gun holding it, and reads as a sub-slot rather
+   than a module: smaller, and quieter unless it's worth collecting. */
+.slotCharge .slotBox { stroke: var(--border); }
+.slotCharge.slotDropped .slotBox { stroke: var(--sell); }
+.slotCharge image { opacity: 0.9; }
+
+.slotQty {
+  fill: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  paint-order: stroke;
+  stroke: var(--bg-panel);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* A charge's count is a round count — four digits, on the smallest well on the
+   wheel — so it gets its own size rather than inheriting the module's. */
+.slotCharge .slotQty { font-size: 8px; }
+
+.caption {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  text-align: center;
+  max-width: 22rem;
+  line-height: 1.45;
+}
+
+.legend { display: inline-flex; align-items: center; gap: 0.3rem; margin-left: 0.5rem; white-space: nowrap; }
+.keyDropped {
+  display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+  border: 1px solid var(--sell); background: var(--bg-panel);
+}
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  /* The wheel is the one thing on the kill mail that reads better big, so it
+     keeps the full column width; only the chrome around it shrinks. The slot
+     boxes are drawn in viewBox units, so they scale with it. */
+  .wrap { margin-bottom: 0.85rem; }
+  .caption { font-size: var(--fs-xs); max-width: 100%; }
+}

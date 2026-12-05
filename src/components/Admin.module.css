@@ -6,35 +6,37 @@
 
 .subtabs {
   display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
+.subtabTrack { composes: innerNav from global; flex: 1 1 auto; min-width: 0; }
+.subtab { composes: innerNavBtn from global; }
 
-.subtab {
+.subtabSpacer { flex: 1; }
+
+.backupBtn {
   background: transparent;
   border: 1px solid var(--border);
-  border-bottom: none;
+  border-radius: var(--radius-sm);
   color: var(--text-dim);
-  padding: 8px 16px;
+  padding: 6px 12px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   cursor: pointer;
-  letter-spacing: 0.04em;
-  margin-bottom: -1px;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  align-self: center;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
 }
-.subtab:hover { color: var(--text); border-color: var(--border-bright); }
-.subtabActive {
-  color: var(--accent);
-  background: var(--bg-panel);
-  border-color: var(--border-bright);
-  border-bottom-color: var(--bg-panel);
-}
+.backupBtn:hover:not(:disabled) { color: var(--text); border-color: var(--border-bright); }
+.backupBtn:disabled { opacity: 0.6; cursor: progress; }
+.subtabActive { composes: innerNavOn from global; }
 
 .panel {
   background: var(--bg-panel);
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -43,7 +45,7 @@
 
 .sectionHead {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-dim);
@@ -55,7 +57,7 @@
 
 .helpText {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   line-height: 1.5;
   margin-top: -8px;
@@ -71,10 +73,11 @@
 .input {
   background: var(--bg-input);
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text);
   padding: 7px 10px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   min-width: 220px;
   flex: 1;
 }
@@ -91,7 +94,7 @@
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .table th {
@@ -100,7 +103,7 @@
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   padding: 8px;
   border-bottom: 1px solid var(--border);
 }
@@ -113,22 +116,39 @@
 }
 
 .table tbody tr:last-child td { border-bottom: none; }
-.table tbody tr:hover td { background: rgba(0, 200, 255, 0.03); }
+.table tbody tr:hover td { background: rgba(255, 139, 74, 0.03); }
 
 .charCell {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* "alt of X" on the roster. Quiet by design — it is a correctness check for
+   leadership scanning the list, not a status worth competing with the name. */
+.altChip,
+.mainChip {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  white-space: nowrap;
 }
 
 .portraitSm {
   width: 28px;
   height: 28px;
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .ok    { color: var(--sell); }
 .muted { color: var(--text-dim); }
+/* Needs a look soon — an expiring grant, a mapping to a deleted role. */
+.warn  { color: var(--warning); }
 
 .chips {
   display: flex;
@@ -143,9 +163,16 @@
   gap: 4px;
   background: var(--accent-glow);
   border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
   color: var(--text-bright);
   padding: 2px 4px 2px 8px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
+}
+
+/* Manually-granted role (Admin override) — persists across syncs. */
+.chipManual {
+  border-style: dashed;
+  border-color: var(--warning);
 }
 
 .chipX {
@@ -174,6 +201,7 @@
   overflow-y: auto;
   background: var(--bg-panel);
   border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
   box-shadow: 0 4px 20px rgba(0,0,0,0.6);
 }
 
@@ -186,7 +214,7 @@
   text-align: left;
   padding: 6px 12px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   cursor: pointer;
   transition: background 0.1s;
 }
@@ -195,68 +223,59 @@
 .pickerEmpty {
   padding: 10px 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 
-.btn {
-  background: var(--accent-glow);
-  border: 1px solid var(--border-bright);
-  color: var(--accent);
-  padding: 7px 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-  white-space: nowrap;
-}
-.btn:hover:not(:disabled) { border-color: var(--accent); color: var(--text-bright); }
-.btn:disabled { opacity: 0.5; cursor: default; }
+/* Shared vocabulary (index.css) — local names kept so JSX stays stable. */
+.btn { composes: uiBtn from global; padding: 7px 14px; }
 
-.btnSm {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-dim);
-  padding: 4px 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-  white-space: nowrap;
-}
-.btnSm:hover:not(:disabled) { border-color: var(--border-bright); color: var(--text); }
-.btnSm:disabled { opacity: 0.5; cursor: default; }
+.btnSm { composes: uiBtnGhost from global; padding: 4px 10px; font-size: var(--fs-xs); }
 
-.btnGhost {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-dim);
-  padding: 5px 11px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-  white-space: nowrap;
-}
+.btnGhost { composes: uiBtnGhost from global; padding: 5px 11px; font-size: var(--fs-xs); }
 .btnGhost:hover { border-color: var(--danger); color: var(--danger); }
 
-.loading {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--accent-dim);
-  letter-spacing: 0.1em;
-  padding: 40px 0;
-  text-align: center;
-  animation: pulse 1s ease-in-out infinite;
+/* Sync + Delete side by side in the Members table's action column. */
+.rowActions { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+
+/* Background title-sync (Director service token) banner above the roster. */
+.titleSync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+}
+.titleSyncInfo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.titleSyncActions { display: flex; gap: 6px; margin-left: auto; }
+
+/* Status filter chips (All / Unlinked / Out of corp) in the Members toolbar. */
+.statusChips { display: flex; gap: 4px; }
+.statusChip { composes: uiBtnGhost from global; padding: 4px 10px; font-size: var(--fs-xs); }
+.statusChipActive {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-panel);
 }
 
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.error { composes: errorBanner from global; }
 
-.error {
-  background: rgba(255, 68, 68, 0.08);
-  border: 1px solid rgba(255, 68, 68, 0.3);
-  color: #ff6b6b;
-  padding: 12px 16px;
-  font-family: var(--font-mono);
-  font-size: 13px;
+/* ── Mobile (Admin is desktop-leaning, but stays usable on a phone) ─────── */
+@media (max-width: 640px) {
+  .panel { padding: 12px 10px; }
+  .subtabs { flex-wrap: wrap; }
+  .input { min-width: 0; }
+  .table th, .table td { padding: 6px 6px; }
 }
+
+/* A main with characters filed under it (0.107.0). Accent rather than dim:
+   it is the row leadership is usually looking for. */
+.mainChip { color: var(--accent); border-color: var(--accent); }
+
+/* Admins → Fleet Comp editors (0.125.0) */
+.fleetEditors { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+.fleetEditorsTitle { margin: 0; font-size: var(--fs-md); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); }

@@ -1,0 +1,97 @@
+.wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.9rem 0.7rem;
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.label { composes: sectionTitle from global; }
+.dim { color: var(--text-dim); }
+.legend { display: flex; align-items: center; gap: 0.4rem; color: var(--text-dim); font-size: var(--fs-xs); font-family: var(--font-mono); }
+.ramp {
+  display: inline-block;
+  width: 3.5rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--bg-input), var(--accent));
+}
+
+.scroll { overflow-x: auto; }
+/* Cells stretch to fill the panel instead of sitting at a fixed ~350px with a
+   wall of empty space to their right. min-width keeps them legible on a phone
+   (the .scroll wrapper then takes over); max-width stops a 1500px panel from
+   rendering comically fat squares. */
+.grid {
+  display: grid;
+  grid-template-columns: 1.6rem repeat(24, minmax(0.72rem, 1fr));
+  gap: 2px;
+  width: 100%;
+  min-width: 20rem;
+  max-width: 62rem;
+  align-items: center;
+}
+.hourLabel { font-family: var(--font-mono); color: var(--text-dim); font-size: var(--fs-2xs); text-align: center; }
+.dayLabel { font-family: var(--font-mono); color: var(--text-dim); font-size: var(--fs-2xs); }
+.cell {
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0.72rem;
+  border-radius: 2px;
+}
+.cell:hover { outline: 1px solid var(--accent); }
+
+.headRight { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+/* EVE / Local toggle — the same segmented control as the activity chart's. */
+.modes { display: flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.mode,
+.modeOn {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 0.15rem 0.5rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--text-dim);
+}
+.mode:hover { color: var(--text); }
+.modeOn { background: var(--accent); color: var(--on-accent); }
+/* The busiest cell wears a ring so the caption's answer can be found on the grid. */
+.cellPeak { outline: 2px solid var(--text-bright); outline-offset: -1px; }
+.caption { margin: 0; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.caption b { color: var(--text-bright); font-weight: 600; }
+
+/* Compact (Home): wide, short cells across the whole panel on a wide screen.
+   Phones keep square cells — a half-height cell at the 0.72rem minimum would
+   be a sliver. */
+@media (min-width: 801px) {
+  .wrap[data-compact] .grid { max-width: none; }
+  .wrap[data-compact] .cell { aspect-ratio: 2.2; }
+}
+
+/* Phones (0.161.0): days across, hours down, so every hour fits on screen. */
+.gridTall {
+  display: none;
+  grid-template-columns: 1.6rem repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  align-items: center;
+}
+.dayHead { font-family: var(--font-mono); color: var(--text-dim); font-size: var(--fs-2xs); text-align: center; }
+.hourSide { font-family: var(--font-mono); color: var(--text-dim); font-size: var(--fs-2xs); line-height: 1; }
+.cellTall { height: 0.62rem; border-radius: 2px; }
+.cellTall:hover { outline: 1px solid var(--accent); }
+@media (max-width: 640px) {
+  .grid { display: none; }
+  .gridTall { display: grid; }
+}
+
+/* Phones: 40px touch targets (0.162.0; --tap is 0 on desktop). */
+.mode, .modeOn { min-height: var(--tap); }

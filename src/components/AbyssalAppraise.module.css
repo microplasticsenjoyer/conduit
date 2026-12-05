@@ -1,0 +1,74 @@
+.wrap { display: flex; flex-direction: column; gap: 14px; }
+
+.input { border: 1px solid var(--border); background: var(--bg-panel); border-radius: var(--radius-sm); overflow: hidden; }
+.input:focus-within { border-color: var(--border-bright); }
+.textarea {
+  width: 100%; min-height: 120px; padding: 14px 16px;
+  background: var(--bg-input); border: none; outline: none; resize: vertical;
+  font-family: var(--font-mono); font-size: var(--fs-md); line-height: 1.6; color: var(--text);
+}
+.textarea::placeholder { color: var(--text-dim); opacity: 0.6; }
+.actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.15);
+}
+.hint { font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-dim); letter-spacing: 0.05em; }
+.btn { composes: uiBtnSolid from global; }
+
+.note { margin: 0; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-dim); }
+
+.card { border: 1px solid var(--border); background: var(--bg-panel); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+.cardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.name { margin: 0; font-family: var(--font-ui); font-size: var(--fs-base); font-weight: 700; color: var(--text-bright); }
+.sub { margin-top: 2px; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.link { composes: uiBtnGhost from global; text-decoration: none; }
+
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .figures { grid-template-columns: 1fr; } }
+.figure { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-input); }
+.figLabel { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.12em; color: var(--text-dim); }
+.figValue { font-family: var(--font-mono); font-size: var(--fs-lg); font-weight: 600; color: var(--text-bright); }
+.figNote { font-size: var(--fs-sm); font-weight: 400; color: var(--text-dim); }
+.figUnknown { font-family: var(--font-mono); font-size: var(--fs-base); color: var(--text-faint); }
+
+.tableWrap { overflow-x: auto; }
+.tableWrap table { width: 100%; font-family: var(--font-mono); font-size: var(--fs-md); }
+.tableWrap th, .tableWrap td { padding: 6px 10px; text-align: right; white-space: nowrap; }
+.tableWrap tbody tr + tr td { border-top: 1px solid var(--border); }
+.left { text-align: left !important; }
+.dim { color: var(--text-dim); }
+
+.bar { display: inline-block; width: 60px; height: 6px; margin-right: 8px; vertical-align: middle; background: var(--border); border-radius: 3px; overflow: hidden; }
+.barFill { display: block; height: 100%; }
+.fill_good { background: var(--sell); }
+.fill_mid { background: var(--warning); }
+.fill_poor { background: var(--danger); }
+.fill_unknown { background: transparent; }
+
+.tone_good { color: var(--sell); }
+.tone_mid { color: var(--warning); }
+.tone_poor { color: var(--danger); }
+.tone_unknown { color: var(--text-faint); }
+
+.pickRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.select {
+  min-height: var(--tap); padding: 6px 10px; max-width: 100%;
+  background: var(--bg-input); color: var(--text); border: 1px solid var(--border-bright); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: var(--fs-md);
+}
+.modeRow { display: flex; }
+.pasteNote { margin: 0; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-dim); }
+.total { font-family: var(--font-mono); font-size: var(--fs-md); color: var(--text); }
+
+.headActions { display: flex; gap: 8px; flex-wrap: wrap; }
+.copy { composes: uiBtnGhost from global; }
+
+/* "vs base": colored by whether the change is the good way for that stat. */
+.delta_good { color: var(--sell); }
+.delta_poor { color: var(--danger); }
+.delta_neutral { color: var(--text-dim); }
+
+/* Did the roll pay off? */
+.payoff { display: flex; flex-direction: column; gap: 8px; }
+.payoffHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.payoffNote { margin: 0; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-dim); }

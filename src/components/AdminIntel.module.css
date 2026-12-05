@@ -1,0 +1,164 @@
+.intel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--bg-panel);
+}
+.sectionTitle {
+  font-family: var(--font-mono);
+  color: var(--text-bright);
+  font-size: 1.1rem;
+  margin: 0 0 0.25rem;
+}
+.blurb {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin: 0 0 0.9rem;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.input {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-mono);
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
+  min-width: 12rem;
+}
+.input:focus { outline: none; border-color: var(--accent-dim); }
+
+/* Shared vocabulary (index.css) — Intel used to be the one admin sub-tab with
+   a solid-fill button; it now matches the rest of the Admin panel. */
+.btn { composes: uiBtn from global; padding: 0.45rem 1rem; }
+.btnGhost { composes: uiBtnGhost from global; padding: 0.45rem 0.8rem; }
+
+.stamp { color: var(--text-dim); font-size: var(--fs-sm); margin-left: auto; }
+.dim { color: var(--text-dim); }
+.note { color: var(--text-dim); font-size: var(--fs-md); margin: 0.5rem 0; }
+.error { color: var(--danger); font-family: var(--font-mono); margin: 0.5rem 0; }
+
+/* Vetting result */
+.vetting { display: flex; flex-direction: column; gap: 0.9rem; }
+.vetHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.charLink { color: var(--accent); text-decoration: none; font-family: var(--font-mono); }
+.charLink:hover { text-decoration: underline; }
+
+.flags { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.flags li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-family: var(--font-mono);
+}
+.flagDot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.flagWarn { color: var(--danger); }
+.flagWarn .flagDot { background: var(--danger); }
+.flagInfo { color: var(--text-dim); }
+.flagInfo .flagDot { background: var(--text-dim); }
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+
+.histHead { color: var(--text); font-family: var(--font-mono); font-size: 0.85rem; margin-top: 0.3rem; }
+.history { list-style: none; padding: 0; margin: 0.3rem 0 0; display: flex; flex-direction: column; }
+.histRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+/* Timezone fingerprint histogram */
+.tzChart {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  align-items: end;
+  gap: 2px;
+  height: 68px;
+  margin-top: 0.45rem;
+  padding-bottom: 0.9rem; /* room for the hour ticks */
+  position: relative;
+}
+.tzCol { position: relative; height: 100%; display: flex; align-items: flex-end; }
+.tzBar {
+  width: 100%;
+  min-height: 1px;
+  background: var(--border);
+  border-radius: 1px;
+}
+.tzBarHot { background: var(--accent); }
+.tzTick {
+  position: absolute;
+  bottom: -0.9rem;
+  left: 0;
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+/* Roster reconciliation */
+.reconCols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.2rem;
+}
+.reconCol { min-width: 0; }
+.reconRows { list-style: none; padding: 0; margin: 0.3rem 0 0; display: flex; flex-direction: column; }
+
+/* Activity audit table */
+.table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.88rem; }
+.table th, .table td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); }
+.table th { color: var(--text-dim); font-weight: 600; text-align: center; }
+.active { color: var(--accent); font-family: var(--font-mono); }
+.inactiveRow { opacity: 0.6; }
+.altBadge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  cursor: help;
+}
+
+/* Map / SDE drift check */
+.sdeOk { color: var(--sell); font-family: var(--font-mono); font-size: 0.85rem; margin: 0.5rem 0; }
+.sdeCmd {
+  margin: 0.35rem 0 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  white-space: pre;
+  overflow-x: auto;
+}

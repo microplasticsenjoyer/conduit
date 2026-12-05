@@ -1,0 +1,1782 @@
+/* Fleet → Fleet Comp. Matches the Doctrines tab's vocabulary (dark panels,
+   mono uppercase labels, accent orange) and borrows its button families from
+   index.css rather than hand-rolling new ones. */
+
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+
+/* Role hues. Validated with the dataviz palette checker against --bg-panel:
+   in this order every ADJACENT pair passes CVD and normal-vision separation.
+   They are not safe all-pairs (no four hues are), so nothing here relies on
+   role colour alone — every role mark sits beside its glyph and its name, and
+   there is no chart where four roles share one plot. */
+.listView,
+.detail {
+  --role-dps: #e66767;
+  --role-tackle: #3987e5;
+  --role-ewar: #d55181;
+  --role-logi: #008300;
+  --tank-armor: #c98b5e;
+  --tank-shield: #74b6d6;
+  /* Single-series chart hues: DPS and EHP never share a plot, so each column
+     only has to read against the surface. */
+  --viz-dps: #e66767;
+  --viz-ehp: #3987e5;
+  --viz-share: var(--accent-dim);
+  --viz-track: rgba(255, 255, 255, 0.05);
+  /* Stat families — what kind of number a tile, column or figure is. Steps
+     from the same reference palette as the role hues (damage and tank are
+     the DPS / EHP bar hues, logi is the logi role's). Validated with the
+     dataviz skill's validate_palette.js on the tile surface (#0f0b07) for the
+     pairs that sit side by side in the KPI row and the table — damage | tank |
+     tank | logi | mobility | command: worst CVD ΔE 17.3, normal-vision 24.6,
+     all ≥ 3:1. Tank and mobility (blue / violet) are NOT separable as a pair,
+     so they must never be adjacent; each tile also names itself, so colour
+     only reinforces. Command (the table's Links column) is the teal the
+     Capacitor tile used to wear — validated beside mobility, which is the
+     column it follows; there is no command tile, so the KPI row ends on two
+     mobility tiles (speed, align), one family and so one colour.
+     Amber/yellow is left out on purpose: it is the warn tone, and status
+     never shares a colour with a category. */
+  --fam-damage: var(--viz-dps);
+  --fam-tank: var(--viz-ehp);
+  --fam-logi: var(--role-logi);
+  --fam-mobility: #9085e9;
+  --fam-command: #199e70;
+}
+
+.detail [data-fam="damage"] { --fam: var(--fam-damage); }
+.detail [data-fam="tank"] { --fam: var(--fam-tank); }
+.detail [data-fam="logi"] { --fam: var(--fam-logi); }
+.detail [data-fam="mobility"] { --fam: var(--fam-mobility); }
+.detail [data-fam="command"] { --fam: var(--fam-command); }
+
+.listView [data-role="dps"],
+.detail [data-role="dps"] { --role: var(--role-dps); }
+.listView [data-role="tackle"],
+.detail [data-role="tackle"] { --role: var(--role-tackle); }
+.listView [data-role="ewar"],
+.detail [data-role="ewar"] { --role: var(--role-ewar); }
+.listView [data-role="logi"],
+.detail [data-role="logi"] { --role: var(--role-logi); }
+
+.listView [data-tank="armor"],
+.detail [data-tank="armor"] { --tank: var(--tank-armor); }
+.listView [data-tank="shield"],
+.detail [data-tank="shield"] { --tank: var(--tank-shield); }
+
+/* ── Shared ─────────────────────────────────────────────────────────────── */
+
+.listView,
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.btnSolid { composes: uiBtnSolid from global; }
+.btnGhost { composes: uiBtnGhost from global; }
+.btnGhostSm { composes: uiBtnGhost from global; padding: 4px 9px; font-size: var(--fs-xs); }
+.btnSolidSm { composes: uiBtnSolid from global; padding: 4px 10px; font-size: var(--fs-xs); }
+.btnDangerSm { composes: uiBtnDanger from global; padding: 4px 9px; font-size: var(--fs-xs); }
+
+.errBar { composes: errorBanner from global; padding: 10px 14px; font-size: var(--fs-sm); }
+/* Why a short link landed on the list (ShortLinkNotice): the error banner,
+   spaced off the list below it, with its two actions kept together. */
+.linkNotice { composes: errBar; margin-bottom: 12px; }
+.linkNoticeActions { display: inline-flex; gap: 8px; align-items: center; }
+
+.noticeBar {
+  background: rgba(224, 162, 90, 0.08);
+  border: 1px solid rgba(224, 162, 90, 0.3);
+  border-radius: var(--radius-sm);
+  color: var(--warning);
+  padding: 8px 12px;
+  font-size: var(--fs-sm);
+}
+
+.linkBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dim { color: var(--text-dim); }
+.optional {
+  color: var(--text-faint);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.roleGlyph {
+  color: var(--role, var(--text-dim));
+  font-size: var(--fs-md);
+  line-height: 1;
+  width: 1.1em;
+  text-align: center;
+  display: inline-block;
+}
+
+.portrait,
+.portraitSm,
+.portraitXs {
+  border-radius: 50%;
+  background: var(--bg-input);
+  flex: none;
+}
+.portrait { width: 30px; height: 30px; }
+.portraitSm { width: 26px; height: 26px; }
+.portraitXs { width: 18px; height: 18px; }
+
+.shipIcon {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  flex: none;
+}
+.shipIconBlank {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  flex: none;
+  border: 1px dashed var(--border);
+}
+
+/* ── Panels ─────────────────────────────────────────────────────────────── */
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: opacity 0.2s;
+}
+/* "Refetch keeps the frame" — a recalculation dims rather than blanks. */
+.panel[data-updating] { opacity: 0.7; }
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panelTitle {
+  composes: sectionTitle from global;
+  color: var(--text-bright);
+}
+
+.panelNote {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.panelTools {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.miniSeg {
+  display: inline-flex;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.miniSeg button {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+.miniSeg button + button { border-left: 1px solid var(--border-bright); }
+.miniSeg button[data-on] { background: var(--accent-glow); color: var(--accent); }
+.miniSeg button:hover:not([data-on]) { color: var(--text); }
+
+/* ── List view ──────────────────────────────────────────────────────────── */
+
+.introText {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.introActions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+
+.section { display: flex; flex-direction: column; gap: 10px; }
+
+.sectionHead {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sectionCount {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+.pastSection { display: flex; flex-direction: column; gap: 10px; }
+.pastSection summary { cursor: pointer; padding: 4px 0; }
+.pastSection[open] summary { margin-bottom: 10px; }
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  padding: 14px 14px 12px 16px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--tank, var(--border-bright));
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s, background 0.15s;
+}
+.card:hover {
+  border-color: var(--border-bright);
+  border-left-color: var(--tank, var(--accent));
+  background: var(--bg-elevated);
+  transform: translateY(-1px);
+}
+.card[data-muted] { opacity: 0.72; }
+.card[data-muted]:hover { opacity: 1; }
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cardWhen { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.cardName {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-bright);
+  overflow-wrap: anywhere;
+}
+.cardFc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.youChip {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--accent);
+  border: 1px solid var(--accent-dim);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-dim);
+  background: var(--bg-panel);
+  border: 1px dashed var(--border-bright);
+  border-radius: var(--radius-lg);
+}
+.empty p { margin: 0; }
+.emptyGlyphs { display: flex; gap: 14px; font-size: 20px; }
+.emptyGlyphs span { color: var(--role); opacity: 0.75; }
+
+/* Phase badge — a state, so it always carries its word, never colour alone. */
+.phase {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-bright);
+  color: var(--text-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.phase[data-phase="live"] { color: var(--sell); border-color: rgba(95, 211, 138, 0.45); }
+.phase[data-phase="live"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sell);
+  animation: fcPulse 1.8s ease-in-out infinite;
+}
+.phase[data-phase="upcoming"] { color: var(--accent); border-color: var(--accent-dim); }
+.phase[data-phase="closed"],
+.phase[data-phase="past"] { color: var(--text-faint); }
+
+@keyframes fcPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ── Chips ──────────────────────────────────────────────────────────────── */
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.chip,
+.chipDoctrine {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-bright);
+  background: var(--bg-input);
+  color: var(--text);
+}
+.chip[data-tank] { border-color: color-mix(in srgb, var(--tank) 55%, transparent); }
+.chip[data-tank] > span { color: var(--tank); }
+.chipDoctrine {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-soft);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+button.chipDoctrine { cursor: pointer; }
+button.chipDoctrine:hover { background: var(--accent-glow); }
+
+/* ── Role strip ─────────────────────────────────────────────────────────── */
+
+.roleStrip,
+.roleStripCompact {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.roleCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--role);
+  min-width: 0;
+}
+.roleCell[data-short] { border-color: rgba(224, 162, 90, 0.4); border-top-color: var(--role); }
+.roleCellLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.roleCellCount {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+  /* "4 / 6" is one figure: never "4 /" over "6". */
+  white-space: nowrap;
+}
+.roleCell .roleGlyph { flex: none; }
+.roleStripCompact .roleCell { padding: 4px 6px; gap: 5px; }
+.roleStripCompact .roleCellCount { font-size: var(--fs-sm); }
+.roleStripCompact .roleCellLabel { display: none; }
+
+/* ── Form ───────────────────────────────────────────────────────────────── */
+
+.formPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--bg-panel);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.formTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.formKnobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.formRow {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.formActions { display: flex; gap: 8px; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.fieldLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.fieldHint { font-size: var(--fs-xs); color: var(--text-faint); }
+
+.input,
+.textarea {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  padding: 7px 9px;
+  min-width: 0;
+}
+.textarea {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  resize: vertical;
+  line-height: 1.45;
+}
+.input:focus,
+.textarea:focus { border-color: var(--accent-dim); outline: none; }
+.input::placeholder,
+.textarea::placeholder { color: var(--text-faint); }
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-input);
+}
+.segBtn {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: var(--fs-sm);
+  padding: 7px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.segBtn + .segBtn { border-left: 1px solid var(--border); }
+.segBtn:hover:not([data-on]) { color: var(--text); background: var(--accent-soft); }
+.segBtn[data-on] {
+  background: var(--accent-glow);
+  color: var(--text-bright);
+  box-shadow: inset 0 -2px 0 var(--tank, var(--accent));
+}
+.segGlyph { color: var(--tank, var(--accent)); }
+
+.formUpRow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.formUpRow .input { flex: 1 1 190px; }
+.quickBtn {
+  composes: uiBtnGhost from global;
+  padding: 5px 8px;
+  font-size: var(--fs-xs);
+}
+
+.targetRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.targetField {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.targetInput {
+  width: 34px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-bright);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  text-align: center;
+  padding: 3px 2px;
+}
+.targetInput:focus { border-color: var(--accent-dim); outline: none; }
+
+/* ── Detail: navigation + hero ──────────────────────────────────────────── */
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.backBtn {
+  composes: uiBtnGhost from global;
+  padding: 5px 10px;
+  font-size: var(--fs-sm);
+  align-self: flex-start;
+}
+.crumbHere {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 40ch;
+}
+.crumbActions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--tank, var(--accent));
+  background:
+    radial-gradient(90% 160% at 100% 0%, color-mix(in srgb, var(--tank, var(--accent)) 12%, transparent), transparent 65%),
+    var(--bg-panel);
+}
+.heroTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.heroWhen { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text); }
+.heroEve { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.heroLocal { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-faint); }
+.localTime { color: var(--text-dim); font-weight: 600; }
+.heroName {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-bright);
+  overflow-wrap: anywhere;
+}
+.heroFc { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; font-size: var(--fs-md); color: var(--text); }
+.heroFcName { min-width: 0; overflow-wrap: anywhere; }
+.heroNotes {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-dim);
+  max-width: 80ch;
+}
+
+/* ── Detail: stat strip ─────────────────────────────────────────────────── */
+
+/* A wrapping row whose tiles grow to fill it: the tile count varies (six on a
+   sheet, seven with a comp's cost tile, plus the hull mix), and a grid left a
+   lone tile beside a row-width hole whenever the count didn't divide. Here the
+   last row simply stretches. */
+.statStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.statStrip > * { flex: 1 1 128px; min-width: 0; }
+.statStrip > .hullMix { flex: 2 1 264px; }
+/* Centred, like every other stat tile on the site (SRP's statCard, the
+   Killboard's tile). */
+.stat,
+.hullMix {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.statLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.statValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.statSub { font-size: var(--fs-xs); color: var(--text-faint); }
+/* Status tone sits on the tile's edge, with the label carrying the meaning —
+   the number itself stays in text ink. */
+.stat[data-tone="good"] { border-bottom: 2px solid var(--sell); }
+.stat[data-tone="warn"] { border-bottom: 2px solid var(--warning); }
+.stat[data-tone="bad"] { border-bottom: 2px solid var(--danger); }
+
+.hullChips { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 4px; }
+.hullChip {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  border: 1px solid var(--border-bright);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.hullChip b { color: var(--text-bright); }
+
+/* ── Detail: layout ─────────────────────────────────────────────────────── */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-areas: "main side";
+  gap: 16px;
+  /* Stretch, not start: the Your slot panel runs the full height of the
+     coverage + firepower column beside it rather than stopping halfway and
+     leaving a hole (0.121.0). The ship box takes the extra height, which is
+     where a pasted EFT fit wants it. */
+  align-items: stretch;
+}
+.main { grid-area: main; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.side { grid-area: side; display: flex; flex-direction: column; min-width: 0; }
+.side > .joinPanel { flex: 1 1 auto; }
+
+/* ── Detail: coverage ───────────────────────────────────────────────────── */
+
+.coveragePanel,
+.rosterPanel { container-type: inline-size; }
+/* Column counts follow the panel, not the viewport — the sheet's coverage
+   panel shares its row with the side column, and the desktop UI zoom makes the
+   viewport overstate the room. */
+.coverageGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@container (min-width: 340px) {
+  .coverageGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 720px) {
+  .coverageGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.coverCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.coverCard[data-none] { border-color: rgba(224, 162, 90, 0.35); }
+.coverHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.coverLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.coverPct {
+  flex-basis: 100%;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--viz-track);
+  overflow: hidden;
+}
+.meterFill {
+  display: block;
+  height: 100%;
+  background: var(--role);
+  border-radius: 0 4px 4px 0;
+  transition: width 0.3s ease;
+}
+.coverPilots { font-size: var(--fs-sm); color: var(--text); }
+.coverDetail { font-size: var(--fs-xs); color: var(--text-dim); min-height: 1.3em; }
+.coverCard[data-none] .coverDetail { color: var(--warning); }
+.coverWarn { font-size: var(--fs-xs); color: var(--warning); }
+
+/* ── Detail: firepower & tank ───────────────────────────────────────────── */
+
+.statsEmpty {
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-dim);
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Six tiles, always in rows of 6, 3 or 2 — counts that divide six, so no
+   tile is ever left alone on a row. Sized off the panel (a container query),
+   not the viewport: the scheduled sheet's panel shares the row with a side
+   column, and the desktop UI zoom (index.css) makes the viewport a poor guide
+   to how much room the panel actually has. Breaking the validated order
+   (damage · tank · tank · logi · mobility · mobility) into rows only ever removes
+   side-by-side pairs, never makes a new one, so tank and mobility still never
+   sit next to each other in a row. */
+.firepower { container-type: inline-size; }
+.kpiRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@container (min-width: 520px) {
+  .kpiRow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (min-width: 1000px) {
+  .kpiRow { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.kpi[data-tone="warn"] { border-bottom: 2px solid var(--warning); }
+/* The family: a top edge and a faint wash from it, plus a dot by the label.
+   The value and label stay in text ink — colour says what kind of number this
+   is, never how good it is (that is the bottom edge's job). */
+.kpi[data-fam] {
+  border-top: 2px solid var(--fam);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--fam) 10%, transparent), transparent 75%),
+    var(--bg-input);
+}
+.kpi[data-fam] .kpiLabel::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--fam);
+  vertical-align: 1px;
+}
+.kpiLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.kpiValue {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-bright);
+  line-height: 1.1;
+}
+.kpiUnit { font-size: var(--fs-sm); font-weight: 500; color: var(--text-dim); }
+.kpiSub { font-size: var(--fs-xs); line-height: 1.35; color: var(--text-faint); text-wrap: balance; overflow-wrap: anywhere; max-width: 100%; }
+.nowrap { white-space: nowrap; }
+
+.statsBasis { font-size: var(--fs-xs); color: var(--text-dim); }
+.statsFailed { color: var(--warning); }
+
+.vizGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+/* Chart beside the share bars only when both get real room; below that they
+   stack, so neither the table nor the bars are squeezed into a sliver. */
+@container (min-width: 900px) {
+  .vizGrid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 28px; }
+}
+/* The table has eleven columns and needs the width; the bars go under it. */
+.vizGrid[data-view="table"] { grid-template-columns: minmax(0, 1fr); }
+.vizMain,
+.vizSide { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+
+.pilotChart { display: flex; flex-direction: column; gap: 2px; }
+/* Name | DPS | EHP. The wide column gap is the gutter between the two
+   metrics; inside a metric the number sits in its own fixed column before its
+   bar, so numbers line up down the chart and never touch the next bar. */
+.pilotChartHead,
+.pilotChartRow {
+  display: grid;
+  grid-template-columns: minmax(104px, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr);
+  column-gap: 28px;
+  align-items: center;
+}
+.pilotChartHead {
+  padding: 0 8px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.chartHead {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+/* Over the right-aligned numbers, like a table column's header. */
+.barCell > .chartHead { justify-self: end; }
+/* The family dot, as on the tiles above: red is damage, blue is tank. */
+.chartHead[data-fam]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--fam);
+  vertical-align: 1px;
+}
+.pilotChartGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.pilotChartRow {
+  position: relative;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  min-height: 34px;
+  cursor: default;
+  transition: background 0.12s ease;
+}
+.pilotChartRow:hover,
+.pilotChartRow:focus-visible { background: rgba(255, 255, 255, 0.035); }
+.pilotChartName {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-bright);
+}
+.pilotChartName,
+.pilotChartShip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pilotChartShip { font-size: var(--fs-2xs); font-weight: 400; color: var(--text-faint); }
+
+.barCell {
+  display: grid;
+  /* px, not em: the header row reuses this grid at a smaller font size. */
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+}
+.barTrack {
+  height: 8px;
+  background: var(--viz-track);
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+  min-width: 24px;
+}
+/* Mark spec: thin bars, square at the baseline, a 4px rounded data end. */
+.barDps,
+.barEhp,
+.barShare {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  transition: width 0.3s ease;
+}
+.barDps { background: var(--viz-dps); }
+.barEhp { background: var(--viz-ehp); }
+.barShare { background: var(--viz-share); }
+.shareBlock[data-fam] .barShare { background: var(--fam); }
+.pilotChartRow:hover .barDps,
+.pilotChartRow:hover .barEhp { filter: brightness(1.15); }
+.barValue {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* A 0 is a real reading (logi and EWAR deal none) but not one to read first. */
+.barValue[data-zero] { color: var(--text-faint); font-weight: 400; }
+
+.tooltip {
+  position: absolute;
+  z-index: 5;
+  right: 6px;
+  bottom: calc(100% + 4px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: min(360px, 90vw);
+  padding: 8px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+.tooltip strong { color: var(--text-bright); font-size: var(--fs-sm); }
+
+.tableWrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-bright) transparent;
+  /* Scroll shadow: an edge shade (fixed to the box) that a panel-coloured
+     cover (attached to the content's end) hides once you've scrolled to the
+     last column — so the shade only shows while there's more to the right. */
+  background:
+    linear-gradient(to right, transparent, var(--bg-panel) 60%) right center / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.7), transparent) right center / 16px 100% no-repeat scroll;
+}
+.statsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+/* Headers may take two lines ("Remote / reps") and a long pilot name is cut
+   with an ellipsis (the full name is its title), so eleven columns fit the
+   panel; where they still can't (a phone), the table scrolls with the name
+   column pinned so every row stays identifiable. */
+.statsTable th {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 6px;
+  border-bottom: 1px solid var(--border-bright);
+  white-space: normal;
+  line-height: 1.3;
+  vertical-align: bottom;
+}
+.statsTable th[data-fam] { box-shadow: inset 0 -2px 0 var(--fam); }
+.statsTable td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.statsTable th:first-child,
+.statsTable td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+  max-width: 124px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.statsTable tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
+/* The Links column: the count, then what kinds, smaller and dim. */
+.burstKinds { color: var(--text-dim); font-size: var(--fs-xs); white-space: nowrap; }
+.burstNone { color: var(--text-dim); }
+.statsTable tbody tr:hover td:first-child { background: color-mix(in srgb, var(--bg-panel) 97%, white); }
+
+.shareBlock { display: flex; flex-direction: column; gap: 7px; }
+.shareTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.shareNote { font-size: var(--fs-xs); color: var(--text-faint); margin-top: -4px; margin-bottom: 2px; }
+/* Label | track | share | amount. The last two are fixed widths (in the mono
+   font's own ch), so every track in a block is the same length: with an
+   `auto` value column a "0% · 0 dps" row drew a longer track than a "47% ·
+   686 dps" one, and the bars stopped lining up. */
+.shareRow {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  column-gap: 10px;
+  align-items: center;
+}
+.shareRow .barTrack { height: 8px; }
+.shareLabel { font-size: var(--fs-sm); color: var(--text-dim); }
+.sharePct,
+.shareAbs {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sharePct { width: 4ch; font-weight: 600; color: var(--text-bright); }
+.shareAbs { width: 10ch; color: var(--text-faint); } /* "123.5k dps" */
+
+/* ── Detail: roster ─────────────────────────────────────────────────────── */
+
+.hints { display: flex; flex-wrap: wrap; gap: 6px; }
+.hint {
+  font-size: var(--fs-xs);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-bright);
+  color: var(--text-dim);
+}
+.hint[data-tone="warn"] { color: var(--warning); border-color: rgba(224, 162, 90, 0.45); }
+
+.listNote {
+  margin: 10px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+/* Four role columns only when each can hold a card: at 1024px a pilot's name
+   was left ~25px and broke three letters to a line. */
+@container (min-width: 520px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 1040px) {
+  .board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--role);
+  border-radius: var(--radius);
+}
+.columnHead { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.columnLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.columnCount {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.columnCount[data-met]::before { content: "✓ "; color: var(--sell); }
+.columnNeed { font-size: var(--fs-xs); color: var(--warning); text-align: center; }
+.columnEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-faint);
+}
+
+.pilotList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pilot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.pilot[data-mine] { border-color: var(--accent-dim); box-shadow: inset 2px 0 0 var(--accent); }
+.pilotHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+}
+/* Indented under the name, so the card reads as one block. */
+.pilotBody { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-left: 38px; }
+.pilotHeadName {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-bright);
+}
+/* A comp row's ship name (CompRow) — not a roster card. */
+.pilotText { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.pilotName {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-bright);
+  overflow-wrap: anywhere;
+}
+.pilotNameText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.youTag {
+  flex: none;
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.pilotShip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  color: var(--text);
+  min-width: 0;
+}
+.pilotShipName { min-width: 0; overflow-wrap: anywhere; }
+.pilotVia { font-size: var(--fs-2xs); color: var(--text-faint); }
+.pilotNumbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+}
+.pilotNumbers b { color: var(--text-bright); font-weight: 600; }
+.pilotNumbers [data-fam]::before,
+.compNumbers [data-fam]::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--fam);
+  vertical-align: 1px;
+}
+.pilotActions { display: flex; gap: 4px; flex: none; }
+.iconBtn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  padding: 2px 6px;
+  cursor: pointer;
+}
+.iconBtn:hover:not(:disabled) { color: var(--text-bright); border-color: var(--border-bright); }
+.pilotChips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tagGood,
+.tagBad,
+.tagWarn {
+  font-size: var(--fs-2xs);
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid;
+}
+.tagGood { color: var(--sell); border-color: rgba(95, 211, 138, 0.4); }
+.tagBad { color: var(--danger); border-color: rgba(242, 119, 107, 0.45); }
+.tagWarn { color: var(--warning); border-color: rgba(224, 162, 90, 0.45); }
+.fitBox { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+/* Another pilot's fit, being changed by someone with fit rights (0.125.0). */
+.fitEdit { width: 100%; box-sizing: border-box; min-height: 120px; }
+.fitEditActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-xs); }
+.fitText {
+  margin: 0;
+  width: 100%;
+  max-height: 260px;
+  overflow: auto;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text);
+  white-space: pre;
+}
+
+/* ── Detail: your slot ──────────────────────────────────────────────────── */
+
+.joinPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.joinStatus { font-size: var(--fs-sm); line-height: 1.45; color: var(--text-dim); }
+.joinStatus b { color: var(--text-bright); }
+.roleTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.roleTile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px;
+  text-align: left;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--role);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.roleTile:hover:not(:disabled) { background: var(--bg-elevated); border-color: var(--border-bright); border-left-color: var(--role); }
+.roleTile:disabled { cursor: not-allowed; opacity: 0.55; }
+.roleTile[data-on] {
+  background: color-mix(in srgb, var(--role) 14%, var(--bg-input));
+  border-color: color-mix(in srgb, var(--role) 60%, transparent);
+  border-left-color: var(--role);
+}
+.roleTileGlyph { font-size: 18px; color: var(--role); line-height: 1; }
+.roleTileLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-bright);
+}
+.roleTileHint { font-size: var(--fs-2xs); line-height: 1.3; color: var(--text-faint); }
+.shipBox { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
+/* The box grows into whatever height the panel has spare. */
+.shipBox > .field { flex: 1 1 auto; }
+.shipBox .textarea { flex: 1 1 auto; min-height: 52px; }
+
+/* A fleet scheduled from a theory comp: its rows, one click each. */
+.planBox { display: flex; flex-direction: column; gap: 6px; }
+.planList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.planRow {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--role);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.planRow:hover:not(:disabled) { background: var(--bg-elevated); border-color: var(--border-bright); border-left-color: var(--role); }
+.planRow:disabled { cursor: not-allowed; opacity: 0.55; }
+.planRow[data-on] {
+  background: color-mix(in srgb, var(--role) 14%, var(--bg-input));
+  border-color: color-mix(in srgb, var(--role) 60%, transparent);
+  border-left-color: var(--role);
+}
+.planRow[data-full] .planHull,
+.planRow[data-full] .planCount { color: var(--text-dim); }
+.planGlyph { color: var(--role); font-size: 14px; text-align: center; line-height: 1; }
+.planShip { display: flex; flex-direction: column; min-width: 0; }
+.planHull {
+  font-size: var(--fs-sm);
+  color: var(--text-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.planSub {
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.planCount { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text); white-space: nowrap; }
+.shipMeta { font-size: var(--fs-xs); color: var(--text-dim); }
+.shipMeta b { color: var(--text-bright); }
+.shipActions { display: flex; gap: 6px; }
+.leaveBtn {
+  composes: uiBtnGhost from global;
+  padding: 5px 10px;
+  font-size: var(--fs-xs);
+  align-self: flex-start;
+  /* A pilot name can be 37 characters: stay inside the panel and say the
+     rest in the title. */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+/* ── Theory comps ───────────────────────────────────────────────────────── */
+
+.phase[data-phase="theory"] { color: var(--accent); border-color: var(--accent-dim); border-style: dashed; }
+
+.formLead { margin: -4px 0 0; font-size: var(--fs-sm); color: var(--text-dim); }
+
+/* Scheduled | Theory — the list's own switch, the miniSeg look one size up. */
+.kindSwitch {
+  display: inline-flex;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.kindSwitch button {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.kindSwitch button + button { border-left: 1px solid var(--border-bright); }
+.kindSwitch button[data-on] { background: var(--accent-glow); color: var(--accent); }
+.kindSwitch button:hover:not([data-on]) { color: var(--text); }
+
+.saveState {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+.saveState[data-tone="warn"] { color: var(--warning); }
+
+.compRows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.compRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--role, var(--border-bright));
+  border-radius: var(--radius-sm);
+}
+.compRowMain { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* Drag-to-reorder. `touch-action: none` is what lets a finger drag the handle
+   instead of scrolling the page; the role edge (border-left) is kept while a
+   row is lifted, so the outline rather than the border marks it. */
+.dragHandle {
+  flex: none;
+  width: 20px;
+  height: 28px;
+  margin-right: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-faint);
+  font-size: 15px;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.dragHandle:hover { color: var(--text-bright); background: var(--bg-input); }
+.compRows[data-sorting] { user-select: none; cursor: grabbing; }
+.compRows[data-sorting] .dragHandle { cursor: grabbing; }
+.compRow[data-dragging] {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  background: var(--bg-input);
+}
+.compRole,
+.compRoleSelect {
+  flex: none;
+  width: 104px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--role, var(--text));
+}
+.compRole { display: inline-flex; align-items: center; gap: 5px; }
+.compRoleSelect {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  padding: 5px 6px;
+}
+.compCount {
+  flex: none;
+  min-width: 44px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.compCountEdit { display: inline-flex; align-items: center; flex: none; }
+.stepBtn {
+  width: 24px;
+  height: 28px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font: inherit;
+  cursor: pointer;
+}
+.stepBtn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.stepBtn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.stepBtn:hover:not(:disabled) { color: var(--text-bright); }
+.stepBtn:disabled { opacity: 0.4; cursor: default; }
+.compCountInput {
+  width: 38px;
+  height: 28px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-left: none;
+  border-right: none;
+  color: var(--text-bright);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  text-align: center;
+}
+.compShip { display: flex; align-items: center; gap: 8px; flex: 1 1 180px; min-width: 0; }
+.compNumbers {
+  display: flex;
+  gap: 10px;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+}
+.compNumbers b { color: var(--text-bright); font-weight: 600; }
+.compAdd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-xs); }
+.compAdd .input { max-width: 260px; font-size: var(--fs-sm); padding: 5px 8px; }
+
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "main"; }
+}
+
+@media (max-width: 900px) {
+  .formRow { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .saveState { margin-left: 0; flex-basis: 100%; }
+  .compShip { flex-basis: 100%; order: 3; }
+  .compNumbers { order: 4; }
+  /* After the numbers, right-aligned — not on a line of their own. */
+  .compRowMain > .pilotActions { order: 5; margin-left: auto; }
+  .roleStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crumbActions { margin-left: 0; }
+  .heroName { font-size: 19px; }
+  .pilotChartHead,
+  .pilotChartRow { grid-template-columns: minmax(76px, 0.9fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+  .barCell { grid-template-columns: 44px minmax(0, 1fr); column-gap: 6px; }
+}
+
+/* ── Ammo & range (0.124.0) ─────────────────────────────────────────────────
+   One quiet row above the tiles, one chart beside the share bars, and a
+   range dropdown under a ship only when its damage has a known reach. Damage-family red
+   for identity only, as everywhere in this panel; status stays in text. */
+
+.rangeBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--fam);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--fam) 5%, transparent);
+}
+.rangeLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.rangeSelect {
+  background: var(--bg-input);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  color: var(--text-bright);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 3px 6px;
+}
+.rangeSelect:focus { border-color: var(--accent-dim); outline: none; }
+.rangeNote { flex: 1 1 220px; font-size: var(--fs-2xs); color: var(--text-faint); }
+
+/* Y labels | plot, then the X labels under the plot only. The SVG stretches
+   (preserveAspectRatio none); dots and labels sit over it in HTML so they
+   stay round and legible at any width. */
+.rangePlot {
+  display: grid;
+  grid-template-columns: 5ch minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  margin-top: 6px;
+}
+.rangeYAxis {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.rangeYAxis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  line-height: 1;
+}
+.rangeCanvas { position: relative; min-width: 0; }
+.rangeChart {
+  display: block;
+  width: 100%;
+  height: 120px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  overflow: visible;
+  border-bottom: 1px solid var(--border-bright);
+  border-left: 1px solid var(--border-bright);
+}
+.rangeGrid {
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.rangeArea { fill: color-mix(in srgb, var(--fam) 14%, transparent); }
+.rangeLine {
+  fill: none;
+  stroke: var(--fam);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.rangeMarker {
+  stroke: var(--text-bright);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.rangeHover {
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.rangeDot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: 0 0 -4px -4px;
+  border-radius: 50%;
+  background: var(--fam);
+  box-shadow: 0 0 0 2px var(--bg-panel);
+  pointer-events: none;
+}
+.rangeDot[data-hover] { background: var(--text-bright); }
+.rangeReadout {
+  position: absolute;
+  top: 2px;
+  padding: 1px 5px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(6px);
+}
+.rangeReadout[data-side="left"] { transform: translateX(calc(-100% - 6px)); }
+.rangeReadout b { color: var(--text-bright); font-weight: 600; }
+.rangeXAxis {
+  grid-column: 2;
+  position: relative;
+  height: 14px;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+}
+.rangeXAxis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.rangeXAxis span[data-end] { transform: none; }
+.rangeMarks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.rangeMarks b { color: var(--text-bright); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rangeMarkLabel { font-size: var(--fs-2xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+
+.ammoLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+}
+.ammoPick { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.ammoLabel {
+  flex: none;
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.ammoLabel::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--fam);
+  vertical-align: middle;
+}
+.ammoSelect {
+  min-width: 0;
+  max-width: 24ch;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  padding: 2px 4px;
+}
+.ammoSelect[data-picked] { border-color: var(--fam); color: var(--text-bright); }
+.ammoSelect:focus { border-color: var(--accent-dim); outline: none; }
+.ammoReach { color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.ammoFired { min-width: 0; color: var(--text); }
+.ammoFired[data-out] { color: var(--text-faint); text-decoration: line-through; text-decoration-color: var(--fam); }
+.ammoWeapon { color: var(--text-dim); }

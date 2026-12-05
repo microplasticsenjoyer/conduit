@@ -1,0 +1,124 @@
+/* Admin → Usage. Same section/stat vocabulary as AdminIntel.module.css so the
+   two leadership panels read as one panel, plus the meter this one needs. */
+
+.usage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--bg-panel);
+}
+.sectionTitle {
+  font-family: var(--font-mono);
+  color: var(--text-bright);
+  font-size: 1.1rem;
+  margin: 0 0 0.25rem;
+}
+.blurb {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin: 0 0 0.9rem;
+}
+.note {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  margin: 0.8rem 0 0;
+  line-height: 1.5;
+}
+.note code, .knob code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  color: var(--text);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.btn { composes: uiBtn from global; padding: 0.45rem 1rem; }
+.stamp { color: var(--text-dim); font-size: var(--fs-sm); margin-left: auto; }
+.dim { color: var(--text-dim); }
+.warnText { color: var(--warning); }
+.error { color: var(--danger); font-family: var(--font-mono); margin: 0.5rem 0; }
+
+/* Warnings — same shape as the Intel tools' flag rows, with a third level,
+   because "critical" and "worth knowing about" should not look identical. */
+.flags { list-style: none; padding: 0; margin: 0.6rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.flags li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.flagDot { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-top: 0.42rem; }
+.flagWarn { color: var(--warning); }
+.flagWarn .flagDot { background: var(--warning); }
+.flagCrit { color: var(--danger); }
+.flagCrit .flagDot { background: var(--danger); }
+
+/* The meter. A bar plus the raw figure — a percentage alone doesn't say
+   whether 80% is 400 MB or 4 GB. */
+.meter { margin: 0.2rem 0 0.9rem; }
+.meterHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.35rem;
+}
+.meterLabel { font-family: var(--font-mono); color: var(--text-bright); font-size: 0.95rem; }
+.meterPct { font-family: var(--font-mono); font-size: 1.05rem; }
+.bar {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.barFill {
+  display: block;
+  height: 100%;
+  transition: width 0.3s ease;
+}
+.barOk { color: var(--sell); }
+.barOk.barFill { background: var(--sell); }
+.barWarn { color: var(--warning); }
+.barWarn.barFill { background: var(--warning); }
+.barCrit { color: var(--danger); }
+.barCrit.barFill { background: var(--danger); }
+
+.metaRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: var(--fs-md);
+  margin-bottom: 0.4rem;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+
+.table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.85rem; }
+.table th, .table td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); }
+.table th { color: var(--text-dim); font-weight: 600; }
+.tName { font-family: var(--font-mono); color: var(--text-bright); text-align: left; }
+/* The retention column is the actionable one — left-aligned so a path and a
+   constant name read as text rather than as a centred figure. */
+.knob { text-align: left; font-size: var(--fs-sm); }
+.table th:first-child, .table td:first-child { text-align: left; }
+.table th:last-child, .table td:last-child { text-align: left; }

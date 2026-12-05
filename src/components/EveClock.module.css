@@ -1,0 +1,33 @@
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  flex-shrink: 0;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.time {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-bright);
+  /* Fixed-width digits so the pill doesn't jitter as the seconds tick. */
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Phones: the clock is nice-to-have, not essential — hide it so the header
+   stays compact and the character chip keeps priority. */
+@media (max-width: 640px) {
+  .clock { display: none; }
+}

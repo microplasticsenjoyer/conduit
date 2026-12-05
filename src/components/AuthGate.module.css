@@ -1,0 +1,64 @@
+/* Login gate — previously borrowed Inventory.module.css; now self-contained so
+   doctrine-tab restyles can never silently change the login screen. */
+
+.gate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 20px;
+}
+
+.gateBox {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.gateTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.gateSub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  margin-top: -6px;
+}
+
+.errInline {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--danger);
+}
+
+/* Each door is a button plus the one line that says what it costs you. */
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.choiceNote {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.noScopes { color: var(--accent); font-weight: 700; }
+
+.btnEve { composes: uiBtn from global; padding: 8px 18px; background: var(--accent-glow); }
+.btnEve:hover { background: rgba(255, 139, 74, 0.2); border-color: var(--accent); }
+
+.btnGuest { composes: uiBtnGhost from global; padding: 8px 18px; }

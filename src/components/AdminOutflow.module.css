@@ -1,0 +1,255 @@
+/* Admin → Outflow. Same section/stat/chip vocabulary as AdminHealth,
+   AdminUsage and AdminIntel — the leadership panels should read as one panel,
+   and a director should not have to learn a second colour scheme for "this
+   needs doing something about". */
+
+.outflow {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--bg-panel);
+}
+
+.sectionTitle {
+  font-family: var(--font-mono);
+  color: var(--text-bright);
+  font-size: 1.1rem;
+  margin: 0 0 0.25rem;
+}
+
+.subTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  margin: 0 0 0.75rem;
+}
+
+.spacer { flex: 1; }
+
+/* ── The verdict line: one dot, one sentence. Colour carries the verdict. ── */
+.verdictRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.dot_ok       { background: var(--sell); }
+.dot_warn     { background: var(--warning); }
+.dot_critical { background: var(--danger); }
+.dot_none     { background: var(--text-dim); }
+
+.verdictText {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--text-bright);
+}
+
+/* ── Which feeds the stored Director grant can actually read ── */
+.feedRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+
+.cap {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.capOn  { color: var(--sell); border-color: var(--sell); }
+.capOff { color: var(--text-dim); }
+
+.stamp {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.warnLine {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--warning);
+  margin-top: 0.75rem;
+}
+
+.noteLine {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin-top: 0.75rem;
+}
+
+/* ── Headline numbers ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.stat {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  background: var(--bg-panel);
+}
+
+.statLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+.statValue {
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  color: var(--text-bright);
+  margin-top: 0.25rem;
+}
+
+/* Losses red throughout, matching the Killboard. */
+.bad { color: var(--danger); }
+
+/* ── Per-member rollup ── */
+.table { width: 100%; }
+
+.table tbody tr { cursor: pointer; }
+.table tbody tr:hover { background: var(--accent-glow); }
+.rowActive { background: var(--accent-glow); }
+
+.pilotCell { white-space: nowrap; }
+
+.altBadge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  margin-left: 0.4rem;
+}
+
+/* ── The ranked timeline ── */
+.timelineHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.event {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+}
+
+.eventMain {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.when { color: var(--text-dim); font-size: var(--fs-sm); white-space: nowrap; }
+.who { color: var(--text-bright); font-weight: 700; }
+.what { color: var(--text); }
+.amount { color: var(--danger); margin-left: auto; white-space: nowrap; }
+
+.eventMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.45rem;
+}
+
+/* The chips ARE the product: a score with no explanation is a number nobody
+   acts on, and this panel exists to be acted on. */
+.chip {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.chip_bad  { color: var(--danger);  border-color: var(--danger); }
+.chip_warn { color: var(--warning); border-color: var(--warning); }
+.chip_ok   { color: var(--sell);    border-color: var(--sell); }
+.chip_info { color: var(--accent);  border-color: var(--accent); }
+
+.detail {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.empty {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  color: var(--text-dim);
+  line-height: 1.6;
+  padding: 0.5rem 0;
+}
+
+/* ── Controls ── */
+.btnSm { composes: uiBtn from global; font-size: var(--fs-sm); padding: 4px 10px; }
+.chipBtn { composes: uiBtnGhost from global; font-size: var(--fs-xs); padding: 3px 8px; }
+.clearBtn { composes: uiBtnGhost from global; font-size: var(--fs-xs); padding: 3px 9px; }
+
+.filterBtn {
+  composes: uiBtnGhost from global;
+  font-size: var(--fs-xs);
+  padding: 3px 9px;
+}
+.filterOn { border-color: var(--accent); color: var(--accent); }
+
+.select {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px 6px;
+}
+
+/* ── Wallet balances ── */
+.wallets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+}
+
+.wallet {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.7rem;
+}

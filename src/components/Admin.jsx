@@ -1,7 +1,17 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import styles from "./Admin.module.css";
+import SkeletonRows from "./SkeletonRows.jsx";
+import ConfirmButton from "./ConfirmButton.jsx";
+import AdminIntel from "./AdminIntel.jsx";
+import AdminOutflow from "./AdminOutflow.jsx";
+import AdminUsage from "./AdminUsage.jsx";
+import AdminHealth from "./AdminHealth.jsx";
+import AdminAudit from "./AdminAudit.jsx";
 import { showToast } from "../lib/toast.js";
+import { guestTabsSentence } from "../lib/guestFeatures.js";
 import { MILITIAS } from "../lib/militias.js";
+import { fmtDate } from "../lib/format.js";
+import { guestRowStatus, sortGuestRows, roleIsMissing } from "./adminGuestsLogic.js";
 
 const MILITIA_OPTIONS = Object.entries(MILITIAS).map(([id, name]) => ({ id: Number(id), name }));
 
@@ -10,8 +20,13 @@ const MILITIA_OPTIONS = Object.entries(MILITIAS).map(([id, name]) => ({ id: Numb
 //   Members   browse every linked account; force-sync, add/remove Discord
 //             roles on the fly for an in-flight override.
 //   Role Map  edit the title→Discord-role table that drives auto-sync.
-//   Admins    list / add / remove who has this access (env-listed admins
+//   Admins    list / add / remove who has this access, plus the Fleet Comp
+//             editors (0.125.0 — may fix fittings, not admins) (env-listed admins
 //             come from wrangler.jsonc and aren't removable here).
+//   Usage     how close the two free tiers are to their ceilings, and which
+//             retention knob to turn if one is filling up.
+//   Health    is the site working — did the background jobs run, is anything
+//             throwing, and how slow is it in members' browsers.
 //
 // Everything funnels through /api/admin/overview for reads and the three
 // action endpoints for writes — see functions/api/admin/*.
@@ -20,6 +35,12 @@ const SUBTABS = [
   { value: "members", label: "Members" },
   { value: "roles",   label: "Role Map" },
   { value: "admins",  label: "Admins" },
+  { value: "guests",  label: "Guests" },
+  { value: "intel",   label: "Intel" },
+  { value: "outflow", label: "Outflow" },
+  { value: "health",  label: "Health" },
+  { value: "usage",   label: "Usage" },
+  { value: "audit",   label: "Audit" },
 ];
 
 export default function Admin({ auth, sub, onSubChange }) {
@@ -47,7 +68,13 @@ export default function Admin({ auth, sub, onSubChange }) {
 
   useEffect(() => { load(); }, [load]);
 
-  if (loading && !data) return <div className={styles.loading}>LOADING ADMIN PANEL...</div>;
+  if (loading && !data) {
+    return (
+      <div className={styles.admin}>
+        <SkeletonRows rows={10} label="Loading admin panel" />
+      </div>
+    );
+  }
   if (error) {
     return (
       <div className={styles.admin}>
@@ -59,7 +86,8 @@ export default function Admin({ auth, sub, onSubChange }) {
 
   return (
     <div className={styles.admin}>
-      <div className={styles.subtabs} role="tablist">
+      <div className={styles.subtabs}>
+        <div className={styles.subtabTrack} role="tablist">
         {SUBTABS.map((t) => (
           <button
             key={t.value}
@@ -72,18 +100,279 @@ export default function Admin({ auth, sub, onSubChange }) {
             {t.label}
           </button>
         ))}
+        </div>
+        <span className={styles.subtabSpacer} />
+        <BackupButton auth={auth} />
       </div>
       {sub === "members" && <MembersPanel auth={auth} data={data} onReload={load} />}
       {sub === "roles"   && <RolesPanel   auth={auth} data={data} onReload={load} />}
       {sub === "admins"  && <AdminsPanel  auth={auth} data={data} onReload={load} />}
+      {sub === "guests"  && <GuestsPanel  auth={auth} />}
+      {sub === "intel"   && <AdminIntel   auth={auth} />}
+      {sub === "outflow" && <AdminOutflow auth={auth} />}
+      {sub === "health"  && <AdminHealth  auth={auth} />}
+      {sub === "usage"   && <AdminUsage   auth={auth} />}
+      {sub === "audit"   && <AdminAudit   auth={auth} />}
     </div>
+  );
+}
+
+// ── Backup ─────────────────────────────────────────────────────────────────
+// One-click disaster-recovery export: walks /api/admin/backup's manifest,
+// pages through each table (one request per table/page — same fan-out shape
+// as Sync All, so no single Worker invocation nears its subrequest budget),
+// and downloads everything as one timestamped JSON file. Restore is manual.
+
+function BackupButton({ auth }) {
+  const [progress, setProgress] = useState(null); // null = idle, string = running
+
+  async function run() {
+    setProgress("starting…");
+    try {
+      const token = await auth.getAccessToken();
+      const headers = { Authorization: `Bearer ${token}` };
+      const mr = await fetch("/api/admin/backup", { headers });
+      const manifest = await mr.json().catch(() => ({}));
+      if (!mr.ok) throw new Error(manifest.error || "Failed to start backup");
+
+      const tables = {};
+      for (let i = 0; i < manifest.tables.length; i++) {
+        const t = manifest.tables[i];
+        setProgress(`${i + 1}/${manifest.tables.length} ${t}`);
+        const rows = [];
+        for (let offset = 0; ; offset += manifest.page) {
+          const r = await fetch(`/api/admin/backup?table=${t}&offset=${offset}`, { headers });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.error || `Failed to export ${t}`);
+          rows.push(...j.rows);
+          if (!j.hasMore) break;
+        }
+        tables[t] = rows;
+      }
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      const payload = {
+        app: "conduit",
+        version: __APP_VERSION__,
+        exportedAt: new Date().toISOString(),
+        tables,
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `conduit-backup-${stamp}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Backup downloaded — stash it somewhere safe.");
+    } catch (e) {
+      showToast(`Backup failed: ${e.message}`);
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className={styles.backupBtn}
+      disabled={progress != null}
+      onClick={run}
+      title="Download a JSON export of all irreplaceable data (forum, SRP, finances, doctrines, links)"
+    >
+      {progress ? `⏳ ${progress}` : "💾 Backup"}
+    </button>
+  );
+}
+
+// ── Killboard backfill ─────────────────────────────────────────────────────
+// One-time seed of the killboard from zKillboard's corp history. Loops the
+// bounded /api/admin/killboard/backfill endpoint (following `nextPage` until
+// `done`), same client-fan shape as Backup so no single call nears the
+// subrequest budget. Idempotent — safe to re-run; already-stored kills skip.
+
+function KillboardBackfillButton({ auth }) {
+  const [progress, setProgress] = useState(null);
+
+  async function run() {
+    setProgress("starting…");
+    try {
+      const token = await auth.getAccessToken();
+      const headers = { Authorization: `Bearer ${token}` };
+      let page = 1;
+      let total = 0;
+      for (let guard = 0; guard < 5000; guard++) {
+        const r = await fetch(`/api/admin/killboard/backfill?page=${page}`, { headers });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "Backfill failed");
+        total += j.ingested || 0;
+        setProgress(`page ${page} · ${total} imported`);
+        if (j.done || j.nextPage == null) break;
+        page = j.nextPage;
+      }
+      showToast(`Killboard backfill complete — ${total} killmails imported.`);
+    } catch (e) {
+      showToast(`Backfill failed: ${e.message}`);
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className={styles.btnSm}
+      disabled={progress != null}
+      onClick={run}
+      title="Import the corp's killmail history from zKillboard into the killboard (one-time; safe to re-run)"
+    >
+      {progress ? `⏳ ${progress}` : "Backfill killboard from zKillboard"}
+    </button>
   );
 }
 
 // ── Members ────────────────────────────────────────────────────────────────
 
+// Status chips for the Members list — cleanup sweeps target the rows worth
+// deleting: characters who never/no-longer link Discord, or who left corp.
+const STATUS_FILTERS = [
+  { value: "all",       label: "All" },
+  { value: "unlinked",  label: "Unlinked" },
+  { value: "outofcorp", label: "Out of corp" },
+];
+
+// Background title sync: manage the stored Director "service" token that lets
+// the automatic role-sync sweep read in-game titles unattended. "Enable"
+// launches a dedicated EVE authorization (auth.authorizeDirectorToken) that
+// hands an independent refresh token to /api/admin/director-token — see
+// src/lib/eveAuth.js. App.jsx shows the result toast after the round-trip and
+// the panel re-reads status on next mount.
+// What the stored Director grant can actually do, one chip per background job.
+// A grant is not all-or-nothing: each capability depends on an in-game role the
+// authorizing character may or may not hold, so "enabled" alone would hide the
+// half that silently is not running.
+const CAPABILITY_LABELS = {
+  titles: "titles",
+  killboard: "killboard",
+  wallet: "wallet",
+  assets: "assets",
+  containers: "container logs",
+  roles: "role history",
+};
+
+function CapabilityChips({ granted }) {
+  const have = new Set(granted ?? []);
+  return (
+    <>
+      {Object.entries(CAPABILITY_LABELS).map(([key, label], i) => (
+        <span key={key}>
+          {i > 0 ? " " : ""}
+          <span className={have.has(key) ? styles.ok : styles.muted}>
+            {have.has(key) ? "✓" : "✗"} {label}
+          </span>
+        </span>
+      ))}
+      {have.size < Object.keys(CAPABILITY_LABELS).length && (
+        <span className={styles.muted}> — Re-authorize to enable the rest</span>
+      )}
+    </>
+  );
+}
+
+function DirectorTokenPanel({ auth }) {
+  const [state, setState] = useState(null); // { configured, characterName, lastUsedAt, lastError }
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch("/api/admin/director-token", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) setState(j);
+    } catch {
+      /* leave state null — the panel falls back to the enable prompt */
+    } finally {
+      setLoading(false);
+    }
+  }, [auth]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const disable = async () => {
+    setBusy(true);
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch("/api/admin/director-token", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Failed to disable");
+      showToast("Background corp sync disabled");
+      await load();
+    } catch (e) {
+      showToast(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className={styles.titleSync}>
+      <div className={styles.titleSyncInfo}>
+        <span className={styles.sectionHead}>Background corp sync</span>
+        {loading ? (
+          <span className={styles.muted}>Checking…</span>
+        ) : state?.configured ? (
+          <span className={styles.muted}>
+            Enabled — reading as{" "}
+            <span className={styles.ok}>{state.characterName ?? "a Director"}</span>
+            {" · "}
+            <CapabilityChips granted={state.capabilities ?? (state.killboard ? ["titles", "killboard"] : ["titles"])} />
+            {state.lastUsedAt ? ` · last refresh ${fmtDate(state.lastUsedAt)}` : ""}
+            {state.lastError ? ` · last error: ${state.lastError}` : ""}
+          </span>
+        ) : (
+          <span className={styles.muted}>
+            Off — the auto-sync applies title changes only after a manual Sync all,
+            the Killboard tab stays empty and Admin → Outflow has nothing to read.
+            Authorize a Director to let it read in-game titles, ingest the
+            corp&apos;s killmails, and archive the corp wallet, hangar and role
+            history on its own.
+          </span>
+        )}
+      </div>
+      <div className={styles.titleSyncActions}>
+        <button
+          type="button"
+          className={styles.btnSm}
+          disabled={busy}
+          onClick={() => auth.authorizeDirectorToken?.()}
+          title="Authorize a Director's EVE login so the background jobs can read in-game titles, ingest killmails, and archive the corp wallet, hangar and role history"
+        >
+          {state?.configured ? "Re-authorize" : "Enable"}
+        </button>
+        {state?.configured && (
+          <ConfirmButton
+            className={styles.btnGhost}
+            onConfirm={disable}
+            disabled={busy}
+            title="Stop the background title refresh and delete the stored token"
+          >
+            Disable
+          </ConfirmButton>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function MembersPanel({ auth, data, onReload }) {
   const [filter, setFilter] = useState("");
+  const [status, setStatus] = useState("all");
   const [busyId, setBusyId] = useState(null);
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncProgress, setSyncProgress] = useState(null); // { done, total, failed }
@@ -97,12 +386,29 @@ function MembersPanel({ auth, data, onReload }) {
 
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
-    if (!q) return data.members;
-    return data.members.filter((m) =>
-      (m.characterName ?? "").toLowerCase().includes(q) ||
-      (m.discordUsername ?? "").toLowerCase().includes(q)
-    );
-  }, [data.members, filter]);
+    return data.members.filter((m) => {
+      if (status === "unlinked" && m.discordUserId) return false;
+      if (status === "outofcorp" && m.inCorp) return false;
+      if (!q) return true;
+      // A main's name also finds the characters filed under it, so checking
+      // one person's filings is one search rather than a scan of the roster.
+      return (m.characterName ?? "").toLowerCase().includes(q) ||
+        (m.discordUsername ?? "").toLowerCase().includes(q) ||
+        (m.mainCharacterName ?? "").toLowerCase().includes(q);
+    });
+  }, [data.members, filter, status]);
+
+  // How many characters are filed under each main — for the "main · N alts"
+  // chip and the Delete confirmation, which now releases them too.
+  const altCounts = useMemo(() => {
+    const counts = new Map();
+    for (const m of data.members) {
+      const main = m.mainCharacterId == null ? null : Number(m.mainCharacterId);
+      if (main === null || main === Number(m.characterId)) continue;
+      counts.set(main, (counts.get(main) ?? 0) + 1);
+    }
+    return counts;
+  }, [data.members]);
 
   // Bare request — POSTs one member action and throws on a non-ok response.
   // No toast/reload so it can be reused by both the per-row buttons and Sync All.
@@ -142,7 +448,45 @@ function MembersPanel({ auth, data, onReload }) {
     try {
       if (action === "sync") await refreshTitles();
       await postMemberAction(characterId, action, extra);
-      showToast(action === "sync" ? "Synced" : action === "addRole" ? "Role added" : "Role removed");
+      showToast(
+        action === "sync" ? "Synced"
+          : action === "addRole" ? "Role added"
+          : action === "unfile" ? "Unfiled — its owner can now claim it from their Profile"
+          : "Role removed"
+      );
+      await onReload();
+    } catch (e) {
+      showToast(e.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  // Delete a member from the site: the server strips the app-managed Discord
+  // roles (unless alts keep the account linked) and drops the discord_links
+  // row. The character can always re-link from the Profile tab later.
+  const deleteMember = async (characterId) => {
+    setBusyId(characterId);
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch(`/api/admin/members/${characterId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Delete failed");
+      showToast(
+        j.altsRemain
+          ? "Deleted — account re-synced against remaining characters"
+          : j.revokeErrors?.length
+            ? `Deleted, but ${j.revokeErrors.length} role removal(s) failed — check Discord`
+            : j.rolesRevoked
+              ? `Deleted — ${j.rolesRevoked} Discord role${j.rolesRevoked === 1 ? "" : "s"} revoked`
+              : "Deleted"
+      );
+      if (j.altsUnfiled) {
+        showToast(`${j.altsUnfiled} character${j.altsUnfiled === 1 ? "" : "s"} filed under it ${j.altsUnfiled === 1 ? "was" : "were"} unfiled.`);
+      }
       await onReload();
     } catch (e) {
       showToast(e.message);
@@ -209,6 +553,10 @@ function MembersPanel({ auth, data, onReload }) {
 
   return (
     <div className={styles.panel}>
+      <DirectorTokenPanel auth={auth} />
+      <div className={styles.titleSyncActions}>
+        <KillboardBackfillButton auth={auth} />
+      </div>
       <div className={styles.toolbar}>
         <input
           className={styles.input}
@@ -216,6 +564,19 @@ function MembersPanel({ auth, data, onReload }) {
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
+        <div className={styles.statusChips} role="group" aria-label="Filter by status">
+          {STATUS_FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              className={`${styles.statusChip} ${status === f.value ? styles.statusChipActive : ""}`}
+              aria-pressed={status === f.value}
+              onClick={() => setStatus(f.value)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
         <span className={styles.muted}>
           {filtered.length} of {data.members.length}
         </span>
@@ -232,7 +593,7 @@ function MembersPanel({ auth, data, onReload }) {
       </div>
 
       <div className={styles.tableWrap}>
-        <table className={styles.table}>
+        <table className={`uiTable ${styles.table}`}>
           <thead>
             <tr>
               <th>Character</th>
@@ -249,10 +610,12 @@ function MembersPanel({ auth, data, onReload }) {
               <MemberRow
                 key={m.characterId}
                 m={m}
+                altCount={altCounts.get(Number(m.characterId)) ?? 0}
                 busy={busyId === m.characterId || syncingAll}
                 guildRoles={data.guildRoles}
                 roleName={roleName}
                 onAction={callAction}
+                onDelete={deleteMember}
               />
             ))}
             {!filtered.length && (
@@ -267,7 +630,7 @@ function MembersPanel({ auth, data, onReload }) {
   );
 }
 
-function MemberRow({ m, busy, guildRoles, roleName, onAction }) {
+function MemberRow({ m, altCount, busy, guildRoles, roleName, onAction, onDelete }) {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const pickableRoles = useMemo(() => {
@@ -287,6 +650,21 @@ function MemberRow({ m, busy, guildRoles, roleName, onAction }) {
             alt=""
           />
           <span>{m.characterName}</span>
+          {/* The human check on the alt->main seed. That mapping stopped being
+              a mere projection detail in 0.105.0 and became an access-control
+              decision — a mistyped id lets one member read another's assets —
+              so it is rendered where leadership already looks rather than
+              living only in a migration nobody re-reads. */}
+          {m.mainCharacterName && (
+            <span className={styles.altChip} title="Alts fold onto this main for SRP, the killboard and member data">
+              alt of {m.mainCharacterName}
+            </span>
+          )}
+          {altCount > 0 && (
+            <span className={styles.mainChip} title="Search this name to list the characters filed under it">
+              main · {altCount} alt{altCount === 1 ? "" : "s"}
+            </span>
+          )}
         </div>
       </td>
       <td>{m.discordUsername ?? <span className={styles.muted}>—</span>}</td>
@@ -302,8 +680,15 @@ function MemberRow({ m, busy, guildRoles, roleName, onAction }) {
       </td>
       <td>
         <div className={styles.chips}>
-          {(m.appliedRoles ?? []).map((id) => (
-            <span key={id} className={styles.chip}>
+          {(m.appliedRoles ?? []).map((id) => {
+            const manual = (m.manualRoles ?? []).includes(id);
+            return (
+            <span
+              key={id}
+              className={manual ? `${styles.chip} ${styles.chipManual}` : styles.chip}
+              title={manual ? "Manually granted — kept across syncs until removed here" : undefined}
+            >
+              {manual && <span aria-hidden="true">✎ </span>}
               {roleName(id)}
               {m.discordUserId && (
                 <button
@@ -314,7 +699,8 @@ function MemberRow({ m, busy, guildRoles, roleName, onAction }) {
                 >×</button>
               )}
             </span>
-          ))}
+            );
+          })}
           {m.discordUserId && (
             <span className={styles.pickerRoot}>
               <button
@@ -354,13 +740,41 @@ function MemberRow({ m, busy, guildRoles, roleName, onAction }) {
         {m.lastSyncedAt ? new Date(m.lastSyncedAt).toLocaleString() : "—"}
       </td>
       <td>
-        {m.discordUserId && (
-          <button
-            className={styles.btnSm}
+        <div className={styles.rowActions}>
+          {m.discordUserId && (
+            <button
+              className={styles.btnSm}
+              disabled={busy}
+              onClick={() => onAction(m.characterId, "sync")}
+            >{busy ? "..." : "Sync"}</button>
+          )}
+          {/* The dispute path (0.107.0): a character filed under the wrong
+              person is unfiled here, and its owner then claims it normally.
+              Releases the stored grant and anything read for it, since that
+              was read on behalf of the cluster it is leaving. */}
+          {m.mainCharacterName && (
+            <ConfirmButton
+              className={styles.btnGhost}
+              disabled={busy}
+              confirmLabel="Unfile?"
+              title={`Take this character out of ${m.mainCharacterName}'s characters. Stops tracking it and deletes what was read for it; its owner can then add it from their own Profile.`}
+              onConfirm={() => onAction(m.characterId, "unfile")}
+            >
+              Unfile
+            </ConfirmButton>
+          )}
+          <ConfirmButton
+            className={styles.btnGhost}
             disabled={busy}
-            onClick={() => onAction(m.characterId, "sync")}
-          >{busy ? "..." : "Sync"}</button>
-        )}
+            confirmLabel={altCount ? `Delete + unfile ${altCount} alt${altCount === 1 ? "" : "s"}?` : "Delete + revoke?"}
+            title={altCount
+              ? "Remove this character from the site, revoke their app-managed Discord roles, and unfile every character filed under it"
+              : "Remove this character from the site and revoke their app-managed Discord roles"}
+            onConfirm={() => onDelete(m.characterId)}
+          >
+            Delete
+          </ConfirmButton>
+        </div>
       </td>
     </tr>
   );
@@ -435,7 +849,6 @@ function RolesPanel({ auth, data, onReload }) {
   };
 
   const removeTitle = async (id) => {
-    if (!window.confirm("Remove this title mapping?")) return;
     await apiCall(
       `/api/admin/role-map?id=${encodeURIComponent(id)}`,
       { method: "DELETE" },
@@ -483,7 +896,6 @@ function RolesPanel({ auth, data, onReload }) {
 
   const removeGuest = async () => {
     if (!existingGuest) return;
-    if (!window.confirm("Remove the guest role mapping?")) return;
     setGuestBusy(true);
     await apiCall(
       `/api/admin/role-map?id=${encodeURIComponent(existingGuest.id)}`,
@@ -495,7 +907,6 @@ function RolesPanel({ auth, data, onReload }) {
   };
 
   const removeMilitia = async (id) => {
-    if (!window.confirm("Remove this militia mapping?")) return;
     await apiCall(
       `/api/admin/militia-map?id=${encodeURIComponent(id)}`,
       { method: "DELETE" },
@@ -520,6 +931,7 @@ function RolesPanel({ auth, data, onReload }) {
         <select
           className={styles.input}
           value={titleRoleId}
+          aria-label="Discord role for this title"
           onChange={(e) => setTitleRoleId(e.target.value)}
         >
           <option value="">Pick a Discord role...</option>
@@ -533,7 +945,7 @@ function RolesPanel({ auth, data, onReload }) {
       </div>
 
       <div className={styles.tableWrap}>
-        <table className={styles.table}>
+        <table className={`uiTable ${styles.table}`}>
           <thead>
             <tr><th>Title</th><th>Discord role</th><th></th></tr>
           </thead>
@@ -549,11 +961,14 @@ function RolesPanel({ auth, data, onReload }) {
                     m.titleName
                   )}
                 </td>
-                <td>{roleById.get(m.discordRoleId)?.name ?? m.discordRoleId}</td>
                 <td>
-                  <button className={styles.btnGhost} onClick={() => removeTitle(m.id)}>
+                  {roleById.get(m.discordRoleId)?.name ?? m.discordRoleId}
+                  {roleIsMissing(m.discordRoleId, data.guildRoles) && <MissingRole />}
+                </td>
+                <td>
+                  <ConfirmButton className={styles.btnGhost} confirmLabel="Remove?" onConfirm={() => removeTitle(m.id)}>
                     Remove
-                  </button>
+                  </ConfirmButton>
                 </td>
               </tr>
             ))}
@@ -578,6 +993,7 @@ function RolesPanel({ auth, data, onReload }) {
         <select
           className={styles.input}
           value={guestRoleId}
+          aria-label="Discord role for guests"
           onChange={(e) => setGuestRoleId(e.target.value)}
         >
           <option value="">Pick a Discord role...</option>
@@ -589,9 +1005,9 @@ function RolesPanel({ auth, data, onReload }) {
           {guestBusy ? "Saving..." : existingGuest ? "Update role" : "Save mapping"}
         </button>
         {existingGuest && (
-          <button className={styles.btnGhost} disabled={guestBusy} onClick={removeGuest}>
+          <ConfirmButton className={styles.btnGhost} disabled={guestBusy} confirmLabel="Remove?" onConfirm={removeGuest}>
             Remove
-          </button>
+          </ConfirmButton>
         )}
       </div>
 
@@ -605,6 +1021,7 @@ function RolesPanel({ auth, data, onReload }) {
         <select
           className={styles.input}
           value={factionId}
+          aria-label="Militia"
           onChange={(e) => setFactionId(e.target.value)}
         >
           <option value="">Pick a militia...</option>
@@ -615,6 +1032,7 @@ function RolesPanel({ auth, data, onReload }) {
         <select
           className={styles.input}
           value={militiaRoleId}
+          aria-label="Discord role for this militia"
           onChange={(e) => setMilitiaRoleId(e.target.value)}
         >
           <option value="">Pick a Discord role...</option>
@@ -628,7 +1046,7 @@ function RolesPanel({ auth, data, onReload }) {
       </div>
 
       <div className={styles.tableWrap}>
-        <table className={styles.table}>
+        <table className={`uiTable ${styles.table}`}>
           <thead>
             <tr><th>Militia</th><th>Discord role</th><th></th></tr>
           </thead>
@@ -636,11 +1054,14 @@ function RolesPanel({ auth, data, onReload }) {
             {(data.militiaRoleMap ?? []).map((m) => (
               <tr key={m.id}>
                 <td>{MILITIAS[m.factionId] ?? `Faction ${m.factionId}`}</td>
-                <td>{roleById.get(m.discordRoleId)?.name ?? m.discordRoleId}</td>
                 <td>
-                  <button className={styles.btnGhost} onClick={() => removeMilitia(m.id)}>
+                  {roleById.get(m.discordRoleId)?.name ?? m.discordRoleId}
+                  {roleIsMissing(m.discordRoleId, data.guildRoles) && <MissingRole />}
+                </td>
+                <td>
+                  <ConfirmButton className={styles.btnGhost} confirmLabel="Remove?" onConfirm={() => removeMilitia(m.id)}>
                     Remove
-                  </button>
+                  </ConfirmButton>
                 </td>
               </tr>
             ))}
@@ -654,6 +1075,16 @@ function RolesPanel({ auth, data, onReload }) {
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+// A mapping whose Discord role no longer exists on the server. Every sync of
+// an account that should hold it fails that one role, quietly, forever.
+function MissingRole() {
+  return (
+    <div className={styles.warn} title="This role is not on the Discord server any more (deleted, or the bot can no longer see it). Syncs cannot grant it. Remove this mapping, or save it again with a role that exists.">
+      ⚠ role no longer on the server — remove or re-map
     </div>
   );
 }
@@ -687,7 +1118,6 @@ function AdminsPanel({ auth, data, onReload }) {
   };
 
   const remove = async (a) => {
-    if (!window.confirm(`Remove ${a.characterName} as admin?`)) return;
     try {
       const token = await auth.getAccessToken();
       const r = await fetch(`/api/admin/admins/${a.characterId}`, {
@@ -721,7 +1151,7 @@ function AdminsPanel({ auth, data, onReload }) {
       </div>
 
       <div className={styles.tableWrap}>
-        <table className={styles.table}>
+        <table className={`uiTable ${styles.table}`}>
           <thead>
             <tr>
               <th>Character</th><th>Source</th><th>Granted</th><th></th>
@@ -752,9 +1182,9 @@ function AdminsPanel({ auth, data, onReload }) {
                 </td>
                 <td>
                   {a.source === "db" && (
-                    <button className={styles.btnGhost} onClick={() => remove(a)}>
+                    <ConfirmButton className={styles.btnGhost} confirmLabel="Remove admin?" onConfirm={() => remove(a)}>
                       Remove
-                    </button>
+                    </ConfirmButton>
                   )}
                 </td>
               </tr>
@@ -767,6 +1197,397 @@ function AdminsPanel({ auth, data, onReload }) {
           </tbody>
         </table>
       </div>
+
+      <FleetEditorsPanel auth={auth} />
+    </div>
+  );
+}
+
+// ── Fleet Comp editors (0.125.0) ─────────────────────────────────────────────
+// Members who may change the FITTINGS on any fleet comp — a theory comp's rows
+// and any pilot's ship/fit on a scheduled fleet — without being admins. They
+// can't rename, re-knob, close or delete someone else's sheet. Exported for
+// the render test.
+export function FleetEditorsPanel({ auth, initial = null }) {
+  const [state, setState] = useState(() => initial ?? { loading: true, editors: [], error: null, notReady: null });
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch("/api/admin/fleet-editors", { headers: { Authorization: `Bearer ${token}` } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Couldn't load");
+      setState({ loading: false, editors: j.editors ?? [], error: null, notReady: j.notReady ?? null });
+    } catch (e) {
+      setState((s) => ({ ...s, loading: false, error: e.message }));
+    }
+  }, [auth]);
+
+  useEffect(() => { if (!initial) load(); }, [load, initial]);
+
+  const add = async () => {
+    if (!name.trim()) return;
+    setBusy(true);
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch("/api/admin/fleet-editors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ characterName: name.trim() }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Add failed");
+      setName("");
+      showToast(`${j.editor.characterName} can now edit fleet comp fittings`);
+      await load();
+    } catch (e) {
+      showToast(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (ed) => {
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch(`/api/admin/fleet-editors/${ed.characterId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j.error || "Remove failed");
+      }
+      showToast("Removed");
+      await load();
+    } catch (e) {
+      showToast(e.message);
+    }
+  };
+
+  return (
+    <div className={styles.fleetEditors}>
+      <h3 className={styles.fleetEditorsTitle}>Fleet Comp editors</h3>
+      <p className={styles.muted}>
+        Not admins. They can change the fittings on any fleet comp — a theory comp&apos;s rows, and any
+        pilot&apos;s ship or fit on a scheduled fleet (the pilot sees who changed it). They can&apos;t rename,
+        re-knob, close or delete someone else&apos;s fleet.
+      </p>
+      {state.notReady && <div className="errorBanner">{state.notReady}</div>}
+      {state.error && <div className="errorBanner">{state.error}</div>}
+      <div className={styles.formRow}>
+        <input
+          className={styles.input}
+          placeholder="EVE character name to make a Fleet Comp editor"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") add(); }}
+        />
+        <button className={styles.btn} disabled={busy || !name.trim() || !!state.notReady} onClick={add}>
+          {busy ? "Adding..." : "Add editor"}
+        </button>
+      </div>
+      {state.loading ? <SkeletonRows rows={2} label="Loading editors" /> : (
+        <div className={styles.tableWrap}>
+          <table className={`uiTable ${styles.table}`}>
+            <thead>
+              <tr><th>Character</th><th>Granted</th><th></th></tr>
+            </thead>
+            <tbody>
+              {state.editors.map((ed) => (
+                <tr key={ed.characterId}>
+                  <td>
+                    <div className={styles.charCell}>
+                      <img
+                        className={styles.portraitSm}
+                        src={`https://images.evetech.net/characters/${ed.characterId}/portrait?size=32`}
+                        alt=""
+                      />
+                      <span>{ed.characterName}</span>
+                    </div>
+                  </td>
+                  <td className={styles.muted}>
+                    {ed.grantedAt ? `${new Date(ed.grantedAt).toLocaleDateString()} by ${ed.grantedByName ?? "?"}` : "—"}
+                  </td>
+                  <td>
+                    <ConfirmButton className={styles.btnGhost} confirmLabel="Remove editor?" onConfirm={() => remove(ed)}>
+                      Remove
+                    </ConfirmButton>
+                  </td>
+                </tr>
+              ))}
+              {!state.editors.length && (
+                <tr><td colSpan={3} className={styles.muted}>No Fleet Comp editors yet.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Guests ─────────────────────────────────────────────────────────────────
+// Paid guest access: time-boxed grants that let a non-corp character reach the
+// guest-scoped tabs (Appraise / LP Store / PvP Discovery / Hunter / Warzone /
+// Map), plus
+// hand-picked ADD-ONS per guest (0.108.0 — Industry first). Manual model — a
+// guest pays ISK in-game, a leader grants or extends days here and ticks the
+// add-ons they paid for. The add-on list is served by the API (`available`),
+// so this panel can never offer a key the server would drop.
+// Self-fetching (its own /api/admin/guests reads), like AdminIntel/AdminAudit.
+
+/** Toggle chips for a set of add-on keys. Shared by the grant form and each row. */
+function FeatureChips({ available, value, onToggle, disabled, label }) {
+  if (!available?.length) return null;
+  return (
+    <div className={styles.statusChips} role="group" aria-label={label}>
+      {available.map((f) => {
+        const on = value.includes(f.key);
+        return (
+          <button
+            key={f.key}
+            type="button"
+            className={`${styles.statusChip} ${on ? styles.statusChipActive : ""}`}
+            aria-pressed={on}
+            disabled={disabled}
+            onClick={() => onToggle(f.key)}
+            title={on ? `Remove ${f.label}` : `Add ${f.label}`}
+          >
+            {on ? "✓ " : "+ "}{f.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const toggleKey = (list, key) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
+
+function GuestsPanel({ auth }) {
+  const [guests, setGuests] = useState(null);
+  const [available, setAvailable] = useState([]);
+  const [error, setError] = useState(null);
+  const [name, setName] = useState("");
+  const [days, setDays] = useState("30");
+  const [note, setNote] = useState("");
+  // Add-ons for the grant being typed. Sent only when non-empty, so extending
+  // an existing guest without touching these never takes an add-on away (the
+  // endpoint leaves `features` alone when the body omits it).
+  const [features, setFeatures] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [rowBusy, setRowBusy] = useState(null);
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch("/api/admin/guests", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Failed to load guests");
+      setGuests(j.guests);
+      setAvailable(j.available ?? []);
+    } catch (e) {
+      setError(e.message);
+    }
+  }, [auth]);
+  useEffect(() => { load(); }, [load]);
+
+  const add = async () => {
+    const d = parseInt(days, 10);
+    if (!name.trim()) { showToast("Enter a character name"); return; }
+    if (!Number.isFinite(d) || d < 1) { showToast("Enter a positive number of days"); return; }
+    setBusy(true);
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch("/api/admin/guests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          characterName: name.trim(), days: d, note: note.trim() || undefined,
+          features: features.length ? features : undefined,
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Grant failed");
+      setName(""); setNote(""); setFeatures([]);
+      showToast(`Guest access set for ${j.guest.characterName}`);
+      await load();
+    } catch (e) {
+      showToast(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Per-row add-on toggle: PATCH the whole list, expiry untouched.
+  const setRowFeatures = async (g, next) => {
+    setRowBusy(g.characterId);
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch(`/api/admin/guests/${g.characterId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ features: next }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Could not change add-ons");
+      setGuests((list) => list.map((x) => (x.characterId === g.characterId ? { ...x, ...j.guest } : x)));
+      showToast(`Add-ons updated for ${g.characterName}`);
+    } catch (e) {
+      showToast(e.message);
+    } finally {
+      setRowBusy(null);
+    }
+  };
+
+  const revoke = async (g) => {
+    try {
+      const token = await auth.getAccessToken();
+      const r = await fetch(`/api/admin/guests/${g.characterId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j.error || "Revoke failed");
+      }
+      showToast("Revoked");
+      await load();
+    } catch (e) {
+      showToast(e.message);
+    }
+  };
+
+  return (
+    <div className={styles.panel}>
+      <div className={styles.helpText}>
+        Time-boxed access for non-corp guests to the {guestTabsSentence()} tabs. Guests pay in ISK in-game; grant or
+        extend their days below — extending adds to any time remaining. Access is
+        a hard gate: once it lapses they're back to Profile only.
+        <br />
+        <strong>Add-ons</strong> are picked per guest. <strong>Industry</strong>{" "}
+        lets them add their own characters under Profile → My Characters and use
+        the Industry tab for them — net worth, assets, blueprints, jobs. Only
+        they can see that data (the same rule as members: no admin view of it);
+        they do not get the corp&rsquo;s shared blueprint pool. When the grant
+        lapses or Industry is unchecked, the site stops reading their characters
+        and resumes when it is renewed.
+      </div>
+      <div className={styles.formRow}>
+        <input
+          className={styles.input}
+          placeholder="EVE character name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") add(); }}
+        />
+        <input
+          className={styles.input}
+          type="number"
+          min="1"
+          style={{ maxWidth: "6rem" }}
+          placeholder="Days"
+          value={days}
+          onChange={(e) => setDays(e.target.value)}
+        />
+        <input
+          className={styles.input}
+          placeholder="Note (optional)"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <FeatureChips
+          available={available}
+          value={features}
+          onToggle={(k) => setFeatures((f) => toggleKey(f, k))}
+          disabled={busy}
+          label="Add-ons for this grant"
+        />
+        <button className={styles.btn} disabled={busy || !name.trim()} onClick={add}>
+          {busy ? "Saving..." : "Grant / extend"}
+        </button>
+      </div>
+
+      {error && <div className={styles.error}>⚠ {error}</div>}
+      {!guests && !error && <SkeletonRows rows={6} label="Loading guests" />}
+      {guests && (
+        <div className={styles.tableWrap}>
+          <table className={`uiTable ${styles.table}`}>
+            <thead>
+              <tr>
+                <th>Character</th>
+                <th>Status</th>
+                <th>Access until</th>
+                <th>Add-ons</th>
+                <th>Note</th>
+                <th>Granted by</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortGuestRows(guests, Date.now()).map((g) => {
+                const st = guestRowStatus(g, Date.now());
+                return (
+                <tr key={g.characterId}>
+                  <td>
+                    <div className={styles.charCell}>
+                      <img
+                        className={styles.portraitSm}
+                        src={`https://images.evetech.net/characters/${g.characterId}/portrait?size=32`}
+                        alt=""
+                      />
+                      <span>{g.characterName}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span className={st.kind === "active" ? styles.ok : st.kind === "expiring" ? styles.warn : styles.muted}>
+                      {st.label}
+                    </span>
+                    {/* A guest who has since joined the corp: the grant is
+                        moot, and it should not read as a paying outsider. */}
+                    {g.nowMember && st.kind !== "expired" && st.kind !== "unknown" && (
+                      <div className={styles.muted} title="This character is in the corp now, so they have full access as a member and no longer need the grant.">
+                        now a member
+                      </div>
+                    )}
+                  </td>
+                  <td>
+                    {fmtDate(g.accessUntil)}
+                    {st.detail && <div className={st.kind === "expiring" ? styles.warn : styles.muted}>{st.detail}</div>}
+                  </td>
+                  <td>
+                    <FeatureChips
+                      available={available}
+                      value={g.features ?? []}
+                      onToggle={(k) => setRowFeatures(g, toggleKey(g.features ?? [], k))}
+                      disabled={rowBusy === g.characterId}
+                      label={`Add-ons for ${g.characterName}`}
+                    />
+                  </td>
+                  <td className={styles.muted}>{g.note || "—"}</td>
+                  <td className={styles.muted}>{g.grantedByName || "—"}</td>
+                  <td>
+                    <ConfirmButton className={styles.btnGhost} confirmLabel="Revoke?" onConfirm={() => revoke(g)}>
+                      Revoke
+                    </ConfirmButton>
+                  </td>
+                </tr>
+                );
+              })}
+              {!guests.length && (
+                <tr>
+                  <td colSpan={7} className={styles.muted}>No guest grants yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

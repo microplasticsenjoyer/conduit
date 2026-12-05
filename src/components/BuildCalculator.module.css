@@ -1,0 +1,1122 @@
+/* Build Calculator (0.152.0). */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── form ───────────────────────────────────────────────────────────────── */
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lookup {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  padding-top: 12px;
+}
+
+/* Runs, ME, structure and rig: what changes from one build to the next
+   (0.182.0). The fees fold away under them. */
+.jobRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.stepper {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.stepper .input {
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.stepper .input::-webkit-outer-spin-button,
+.stepper .input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.stepBtn {
+  composes: uiBtn from global;
+  flex: none;
+  width: 38px;
+  min-height: max(34px, var(--tap));
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.fees {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.feesSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--tap);
+}
+
+.feesSummary::-webkit-details-marker { display: none; }
+
+.feesLine {
+  flex: 1 1 280px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.feesToggle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--accent);
+  margin-left: auto;
+}
+
+.feesToggle::after { content: " ▾"; }
+.fees[open] .feesToggle::after { content: " ▴"; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-input);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  padding: 7px 9px;
+  min-height: 34px;
+}
+
+.input:disabled { opacity: 0.5; }
+
+.go {
+  composes: uiBtnSolid from global;
+  min-height: 34px;
+}
+
+.error { composes: errorBanner from global; }
+
+.empty { composes: emptyState from global; }
+
+/* ── result ─────────────────────────────────────────────────────────────── */
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.productHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.productText { min-width: 0; }
+
+.icon {
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+}
+
+.productName {
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.notes {
+  margin: 0;
+  padding: 10px 14px 10px 30px;
+  background: rgba(224, 162, 90, 0.08);
+  border: 1px solid rgba(224, 162, 90, 0.3);
+  border-radius: var(--radius-sm);
+  color: var(--warning);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  min-width: 0;
+}
+
+.cardTitle {
+  composes: sectionTitle from global;
+  margin-bottom: 10px;
+}
+
+/* The Breakdown (0.182.0): costs → sale → profit, one line each, with the
+   job's and the fees' parts folded under their line. */
+.flow {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.flowRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.flowName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  min-width: 0;
+}
+
+.flowValue {
+  color: var(--text-bright);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.flowValue[data-tone="sell"] { color: var(--sell); }
+.flowValue[data-tone="loss"] { color: var(--danger); }
+
+.flowNote {
+  grid-column: 1 / -1;
+  padding-left: 18px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.dot[data-key="materials"] { background: #5b8ad6; }
+.dot[data-key="job"] { background: #d9692e; }
+.dot[data-key="fees"] { background: #9a74c9; }
+
+.flowFold > summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--tap);
+}
+
+.flowFold > summary::-webkit-details-marker { display: none; }
+.flowFold > summary:hover .flowName { color: var(--text-bright); }
+
+.chev {
+  width: 7px;
+  height: 7px;
+  margin-left: 2px;
+  border-right: 1.5px solid var(--text-dim);
+  border-bottom: 1.5px solid var(--text-dim);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.flowFold[open] .chev { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chev { transition: none; }
+}
+
+.flowDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 0 10px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.flowDetail > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flowDetail > div > span:last-child { white-space: nowrap; color: var(--text); }
+
+.flowHelp {
+  margin: 4px 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-faint);
+}
+
+.flowTotal .flowName,
+.flowTotal .flowValue { font-weight: 600; }
+
+.flowProfit {
+  border-bottom: 0;
+  padding-top: 12px;
+}
+
+.flowProfit .flowName {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text-bright);
+}
+
+.flowProfit .flowValue {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.basis {
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.tableWrap { overflow-x: auto; }
+
+.table {
+  composes: dataTable from global;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+}
+
+.table th,
+.table td { padding: 6px 8px; white-space: nowrap; }
+
+.table .left { text-align: left; }
+
+.matName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: normal;
+}
+
+.matName img { border-radius: 3px; flex: none; }
+
+.unpriced { color: var(--warning); }
+
+/* Build-your-own components (0.180.0). */
+.makeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.makeHint {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  flex: 1 1 100%;
+}
+
+.makeHint > span { vertical-align: middle; }
+
+.recheck {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--warning);
+}
+
+.meField {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.meField .input { width: 64px; }
+
+.makeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+  white-space: normal;
+}
+
+.makeRow :global(.segBtn) {
+  padding: 3px 12px;
+  font-size: var(--fs-sm);
+  min-height: var(--tap);
+}
+
+.saving {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.saving[data-tone="sell"] { color: var(--sell); }
+.saving[data-tone="loss"] { color: var(--danger); }
+
+.builtRow td { border-bottom-color: transparent; }
+
+.subLine td {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.subLine td.left { padding-left: 30px; }
+
+/* Phones: the per-run base quantity gives way so Unit and Total — what a
+   build-or-buy choice turns on — fit without a sideways scroll (0.180.0). */
+@media (max-width: 560px) {
+  .perRun { display: none; }
+  .table { font-size: var(--fs-sm); }
+  .table th,
+  .table td { padding: 6px 4px; }
+  .makeRow :global(.segBtn) { padding: 3px 10px; }
+  .subLine td.left { padding-left: 16px; }
+  .card { padding: 12px 10px; }
+}
+
+@media (max-width: 760px) {
+  /* Blueprint on its own line, then system + Calculate side by side. */
+  .lookup { grid-template-columns: minmax(0, 1fr) auto; }
+  .lookup > :first-child { grid-column: 1 / -1; }
+  .feesToggle { order: 2; }
+  .feesLine { order: 3; flex-basis: 100%; }
+  .columns { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jobRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* ── The verdict card (0.182.0) ─────────────────────────────────────────── */
+
+.verdict {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.verdictTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+
+.verdictMain {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.verdictValue {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--text-bright);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdictValue[data-tone="sell"] { color: var(--sell); }
+.verdictValue[data-tone="loss"] { color: var(--danger); }
+
+.verdictSub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+/* Where the sale goes. Segment colors were checked with the dataviz skill's
+   validate_palette.js against --bg-panel (dark): materials, job, fees and the
+   profit — or the loss, which is also hatched so it never rests on hue alone. */
+.costBar { margin: 0; }
+
+.stack {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 22px;
+  margin-top: 22px;
+}
+
+.seg {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+
+.seg:first-child { border-radius: 4px 0 0 4px; }
+.seg:last-of-type { border-radius: 0 4px 4px 0; }
+
+.seg[data-key="materials"], .legend i[data-key="materials"] { background: #5b8ad6; }
+.seg[data-key="job"], .legend i[data-key="job"] { background: #d9692e; }
+.seg[data-key="fees"], .legend i[data-key="fees"] { background: #9a74c9; }
+.seg[data-key="profit"], .legend i[data-key="profit"] { background: #3fae6a; }
+.legend i[data-key="loss"] { background: repeating-linear-gradient(135deg, #d6544a 0 3px, rgba(214, 84, 74, 0.4) 3px 6px); }
+
+.lossTail {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  right: 0;
+  border-radius: 0 4px 4px 0;
+  background: repeating-linear-gradient(135deg, #d6544a 0 5px, rgba(214, 84, 74, 0.45) 5px 10px);
+  box-shadow: 0 0 0 2px var(--bg-panel);
+}
+
+.saleLine {
+  position: absolute;
+  top: -22px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-bright);
+}
+
+.saleLine > span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-bright);
+  left: 6px;
+}
+
+.saleLine[data-edge="right"] > span { left: auto; right: 6px; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.legendGap { color: var(--warning); }
+
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.verdictFigs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.verdictFigs > div { min-width: 0; }
+
+.verdictFigs dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text-bright);
+  white-space: nowrap;
+}
+
+.verdictFigs dd[data-tone="sell"] { color: var(--sell); }
+.verdictFigs dd[data-tone="loss"] { color: var(--danger); }
+
+.verdictFigs .figSub {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  white-space: normal;
+}
+
+/* ── The sale price ladder (0.181.0 strip; a number line since 0.182.0) ── */
+
+.priceBar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.priceHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.priceUse {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.ladder {
+  position: relative;
+  height: 28px;
+  margin: 0 8px;
+}
+
+.axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-bright);
+}
+
+.axis[data-zones] {
+  background: linear-gradient(90deg,
+    rgba(242, 119, 107, 0.55) 0 var(--be),
+    rgba(95, 211, 138, 0.55) var(--be) 100%);
+}
+
+/* One shape per price, the same in the key below: break-even a diamond,
+   Jita a circle, the EVE-wide average a square, your price a triangle. The
+   one in use is filled with the accent. Shape, not color, tells them apart. */
+.pin,
+.keyMark {
+  position: absolute;
+  top: 7px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  box-sizing: border-box;
+  border: 2px solid var(--text-dim);
+  background: var(--bg-panel);
+  border-radius: 50%;
+}
+
+.keyMark {
+  position: relative;
+  top: 0;
+  margin: 0;
+  flex: none;
+}
+
+.pin[data-key="breakEven"],
+.keyMark[data-key="breakEven"] {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.85);
+  border-color: var(--text-bright);
+}
+
+.pin[data-key="average"],
+.keyMark[data-key="average"] { border-radius: 2px; }
+
+.pin[data-key="ask"],
+.keyMark[data-key="ask"] {
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--text-dim);
+}
+
+.pin[data-in-use],
+.keyMark[data-in-use] {
+  background: var(--accent);
+  border-color: var(--accent);
+  z-index: 1;
+}
+
+.ladderKey {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.keyItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-input);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+button.keyItem { cursor: pointer; }
+button.keyItem:hover,
+button.keyItem:focus-visible { border-color: var(--accent); }
+.keyItem[data-in-use] { border-color: var(--accent); }
+
+.keyName { color: var(--text-dim); }
+.keyValue { color: var(--text-bright); }
+
+.keyItem .inUse { margin-left: 0; }
+
+.priceMissing {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.askField { min-width: 0; max-width: 360px; }
+
+.askRow {
+  display: flex;
+  gap: 6px;
+}
+
+.clearAsk {
+  composes: uiBtnGhost from global;
+  flex: none;
+  min-height: max(34px, var(--tap));
+}
+
+.askError {
+  color: var(--warning);
+  font-size: var(--fs-xs);
+}
+
+.inUse {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ── Desktop: the Breakdown stays beside a long Materials list (0.182.0) ── */
+@media (min-width: 761px) {
+  .stickyCard {
+    position: sticky;
+    top: 12px;
+  }
+}
+
+/* ── Same build elsewhere (0.182.0) ─────────────────────────────────────── */
+
+.compare {
+  composes: dataTable from global;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare th,
+.compare td { padding: 6px 8px; white-space: nowrap; }
+
+.compare .left { text-align: left; }
+
+.compare td[data-tone="sell"] { color: var(--sell); }
+.compare td[data-tone="loss"] { color: var(--danger); }
+
+
+.compareHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.compareHead .cardTitle { margin-bottom: 0; }
+
+.sysCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sysText {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+}
+
+.sysMeta {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.sysMeta [data-band="high"] { color: var(--sell); }
+.sysMeta [data-band="low"] { color: var(--warning); }
+.sysMeta [data-band="null"] { color: var(--danger); }
+
+.pinBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 32px;
+  min-height: var(--tap);
+  color: var(--text-faint);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pinBtn[data-on] { color: var(--accent); }
+.pinBtn:hover { color: var(--accent); }
+
+/* Header + your system + about five rows; the rest scroll. The header and
+   your system's row stay put while the others scroll under them. */
+.compareScroll {
+  max-height: 340px;
+  overflow: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.compare thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-panel);
+}
+
+.compare tr[data-current] td {
+  position: sticky;
+  top: 31px;
+  z-index: 1;
+  background: #3a2414;
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+.compare tr[data-current] td:first-child { box-shadow: inset 3px -1px 0 var(--accent); }
+
+.compareFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+
+.quietNote {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.linkBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: var(--tap);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.compare tr[data-quiet] td { opacity: 0.6; }
+
+.sysBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 139, 74, 0.4);
+  text-underline-offset: 3px;
+}
+
+.sysBtn:disabled { opacity: 0.5; cursor: default; }
+
+.curSys {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-bright);
+}
+
+@media (max-width: 560px) {
+  .verdict { padding: 14px 12px; }
+  .verdictTop { flex-direction: column; align-items: stretch; }
+  .verdictMain { align-items: flex-start; text-align: left; }
+  .verdictFigs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .priceBar { padding: 12px 10px; }
+  .askField { max-width: none; }
+  .compare { font-size: var(--fs-sm); }
+  .compare th,
+  .compare td { padding: 6px 4px; }
+}
+
+/* My prices (0.183.0): the member's own material prices. Their rows tint
+   with the accent, the Unit price is a button (dashed underline) that opens
+   an editor under the row, and the panel takes a pasted list. */
+.ghostBtn {
+  composes: uiBtnGhost from global;
+  min-height: max(34px, var(--tap));
+}
+
+.solidBtn {
+  composes: uiBtnSolid from global;
+  min-height: max(34px, var(--tap));
+}
+
+.mineRow td { background: var(--accent-soft); }
+
+.unitBtn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: var(--tap);
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.unitVal {
+  text-decoration: underline dashed var(--border-bright);
+  text-underline-offset: 4px;
+}
+
+.unitBtn:hover .unitVal { color: var(--text-bright); }
+.unitBtn[data-mine] .unitVal { color: var(--accent); text-decoration-color: var(--accent); }
+
+.unitWas {
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+.editRow td {
+  white-space: normal;
+  background: var(--bg-elevated);
+  padding: 10px 8px;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.editorHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.editorHead strong { color: var(--text-bright); font-size: var(--fs-md); }
+
+.editorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.editorRow .input { width: 10em; flex: 0 1 auto; }
+
+.editorNote {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.editorError {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--warning);
+}
+
+.myPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.paste {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.parsed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.parsedOk { color: var(--sell); }
+.parsedBad { color: var(--warning); flex-basis: 100%; }
+
+.myList {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+}
+
+.myList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+  border-top: 1px solid var(--border);
+}
+
+.myList li[data-old] { opacity: 0.6; }
+
+.myName { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.myAge { color: var(--text-faint); font-size: var(--fs-xs); }
+
+.oldTag {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  border: 1px solid var(--border-bright);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+
+.myPrice { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--accent); }
+
+.myRemove {
+  min-height: var(--tap);
+  min-width: 32px;
+  background: none;
+  border: 0;
+  color: var(--text-faint);
+  font: inherit;
+  cursor: pointer;
+}
+
+.myRemove:hover { color: var(--danger); }
+
+.mineTag {
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--accent-dim);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
