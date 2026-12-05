@@ -3,25 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Conduit</title>
-    <meta name="description" content="Various tools for EVE Online — appraisals, LP store, and more." />
+    <title>Conduit — Corp Tools</title>
+    <meta name="description" content="EVE SSO login & Discord role sync for your corporation." />
+    <meta name="theme-color" content="#14100c" />
+    <meta name="color-scheme" content="dark" />
 
-    <!-- Favicon + social-card image: served from public/logo.png -->
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Conduit" />
-    <meta property="og:description" content="Various tools for EVE Online — appraisals, LP store, and more." />
+    <meta property="og:title" content="Conduit — Corp Tools" />
+    <meta property="og:description" content="EVE SSO login & Discord role sync for your corporation." />
     <meta property="og:image" content="/logo.png" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Conduit" />
-    <meta name="twitter:description" content="Various tools for EVE Online — appraisals, LP store, and more." />
+    <meta name="twitter:title" content="Conduit — Corp Tools" />
+    <meta name="twitter:description" content="EVE SSO login & Discord role sync for your corporation." />
     <meta name="twitter:image" content="/logo.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Fonts are self-hosted (public/fonts, declared in src/index.css) so the
+         first paint never waits on a third-party stylesheet. Preload the two
+         faces every screen uses; the mono weights load on demand. -->
+    <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>
