@@ -1,0 +1,93 @@
+# Security response headers.
+#
+# Cloudflare's static-asset layer consumes this file (it is never served as an
+# asset), so it covers every document response — including the SPA fallback
+# routes like /discord/callback — as well as the JS/CSS/image assets.
+#
+# The stakes: the app keeps EVE *refresh* tokens in localStorage, including the
+# one captured for the Director service token, and the Forum renders
+# member-authored Markdown with hot-linked remote images. An XSS here is a full
+# account compromise, so it is worth making one hard to land.
+#
+# The CSP shipped as Report-Only in 0.90 so violations could be confirmed
+# against every tab (Forum images, Killboard ship renders, the SSO redirect)
+# without breaking one; 0.92 removed the last violating fetch (Fuzzwork from
+# the Doctrines tab), and 0.97 flipped it to the enforcing header once the
+# fonts moved in-house (so no fonts.googleapis / fonts.gstatic entries are
+# needed). If a new tab needs a new origin, proxy it through /api/* first —
+# that is what keeps this list short enough to be worth having.
+#
+# Allow-list notes, so a future edit knows why each entry is here:
+#   connect-src  the only cross-origin fetches the browser makes are the EVE SSO
+#                token endpoint (src/lib/eveAuth.js) and ESI (the login callback's
+#                character lookup, the Doctrines tab's corp contracts, the Hunter
+#                tab's location tracking). Everything else is proxied through
+#                /api/*. zkillboard.com was listed until 0.110.0 for SrpTab's
+#                kill preview alone; that now goes through /api/srp/preview, so
+#                the entry went with it. Links TO zKillboard are navigation and
+#                need nothing here.
+#
+#                As of 0.92.0 this list is complete: the Doctrines tab used to
+#                call market.fuzzwork.co.uk from the browser, which this policy
+#                forbids, and that was the one thing standing between the app
+#                and an enforcing header. Fit pricing now goes through
+#                /api/inventory/price-fit. If a future change needs a new
+#                origin here, prefer proxying it through /api/* instead —
+#                that is the rule the rest of the app follows, and it is what
+#                keeps this list short enough to be worth having.
+#
+#                Note the App.jsx footer still LINKS to fuzzwork.co.uk as a
+#                data credit. An <a href> is navigation, not connect-src, and
+#                needs no entry.
+#                (0.97.0 added the ESI autopilot-waypoint POST — "Set
+#                destination" on the maps — which is esi.evetech.net, already
+#                listed.)
+#   font-src     'self' only: the two typefaces are served from /fonts.
+#   img-src      https: is deliberately wide — the Forum's image-insert feature
+#                embeds arbitrary member-supplied URLs. images.evetech.net
+#                (ship renders, portraits, corp logos) is covered by it too.
+#   style-src    'unsafe-inline' is required: RingGauge, ActivityChart,
+#                ActivityHeatmap and Toast all compute inline style values.
+#   script-src   no 'unsafe-inline' — index.html loads one module bundle and the
+#                app has no inline scripts or dangerouslySetInnerHTML.
+#                'wasm-unsafe-eval' (0.112.0) lets the page compile WebAssembly:
+#                Fleet Comp's fit stats run EVEShip.fit's dogma engine, a
+#                same-origin .wasm asset (src/lib/fitEngine.js). It permits
+#                WebAssembly compilation ONLY — JS eval()/new Function() stay
+#                blocked, which is what 'unsafe-eval' would have opened.
+#
+# Cache lifetimes (0.133.1). Cloudflare's default for a static file is
+# `max-age=0, must-revalidate`: the browser may keep it but has to ask before
+# every reuse, so a returning member's page load sent a conditional request for
+# every chunk and stylesheet it needed. Rules are matched on the request path
+# and every matching block applies, so the two below ADD Cache-Control to the
+# security headers from `/*` — they don't replace them.
+#   /assets/*  Vite's build output. Every name carries a content hash, so a
+#              changed file is a new URL and the old one can be kept for good.
+#   /fonts/*   The self-hosted typefaces. NOT hashed, so no `immutable` and a
+#              month rather than a year: a face replaced under the same name
+#              reaches everyone within that.
+# The document (`/`) and the un-hashed icons/manifest stay on the default, so a
+# deploy is picked up on the next load.
+#
+# LOAD-BEARING: a long lifetime is only safe if a MISSING file under these
+# paths is a 404. Left to the asset layer, the SPA fallback answers with
+# index.html, 200, and these rules have the browser keep that HTML as the
+# script for a year (a deploy still rolling out is enough to ask for a file a
+# location doesn't have yet). So both paths are worker-first in wrangler.jsonc
+# and worker/index.js serves them through functions/_assets.js, which turns a
+# miss into a `no-store` 404. functions/_assets.test.js fails if a pattern with
+# a cache lifetime here isn't in both of those. Add a path to all or none.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://login.eveonline.com https://esi.evetech.net; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=2592000
