@@ -1,0 +1,585 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Sequential ramp for the kills/traffic overlays, dim → hot. Sized for the
+     dark panel background; step 0 is the "nothing here" grey. */
+  --ramp0: #3a4a55;
+  --ramp1: #2f6f8a;
+  --ramp2: #2f8f8a;
+  --ramp3: #7fa32e;
+  --ramp4: #d69022;
+  --ramp5: #d8442e;
+  /* Qualitative palette for sovereignty holders — categorical, not ordered.
+     Holders are hashed into these, so collisions happen; the label carries
+     the identity, the colour just groups contiguous blocs. */
+  --sov0: #4f8cc9;
+  --sov1: #d2703a;
+  --sov2: #57b378;
+  --sov3: #b060c0;
+  --sov4: #d4b13c;
+  --sov5: #4fb8b8;
+  --sov6: #c95f7f;
+  --sov7: #8d8fd6;
+  /* Militia colours, kept in sync with Warzone.module.css so the FW overlay
+     reads the same on both maps. */
+  --minmatar: #b14a2e;
+  --amarr: #b09a2e;
+  --caldari: #3f7fae;
+  --gallente: #2f8f63;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Segmented overlay picker. */
+.overlayPicker {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.overlayBtn {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border);
+  color: var(--text-dim);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.overlayBtn:last-child { border-right: none; }
+.overlayBtn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+.overlayBtnOn {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.overlayBtnOn:hover { background: var(--accent); color: var(--on-accent); }
+
+/* The 1h/24h window sits next to the overlay picker and borrows its buttons. */
+.windowPicker {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+/* Data-age chip: how old what's on screen is, ticking between refreshes. */
+.updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  cursor: help;
+}
+.updatedDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sell);
+  flex: none;
+}
+.updatedNext { color: var(--text-faint); }
+/* The 24h window before a full day of snapshots has accumulated. */
+.updatedWarn { color: var(--warning); }
+
+.btnGhost {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 5px 10px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btnGhost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border-bright);
+  color: var(--text);
+}
+.btnGhost:disabled { opacity: 0.5; cursor: default; }
+
+.error {
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.skeletonMap { height: 520px; margin: 0; }
+
+.progressTrack {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  background: var(--border);
+}
+.progressBar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 35%;
+  background: var(--accent);
+  animation: mapIndeterminate 1.1s ease-in-out infinite;
+}
+@keyframes mapIndeterminate {
+  0%   { left: -35%; }
+  100% { left: 100%; }
+}
+
+/* ── Breadcrumbs + region search ───────────────────────────────────────── */
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.crumb {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+.crumb:hover { color: var(--text); }
+.crumbOn { color: var(--text-bright); font-weight: 700; cursor: default; }
+.crumbSep { color: var(--text-dim); }
+.crumbDim { color: var(--text-dim); }
+
+.searchForm { display: flex; margin-left: auto; }
+.searchInput {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 5px 9px;
+  width: 170px;
+}
+.searchInput::placeholder { color: var(--text-dim); }
+.searchInput:focus { outline: none; border-color: var(--accent); }
+
+/* ── Layout: map + panel ───────────────────────────────────────────────── */
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .body { grid-template-columns: 1fr; }
+}
+
+.mapWrap {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: calc(90vh / var(--ui-zoom));
+  min-height: 520px;
+  cursor: grab;
+  touch-action: none;
+  /* A long press opens the system menu — don't let iOS offer its own
+     callout / text selection over the top of it. */
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.map:active { cursor: grabbing; }
+
+.mapControls {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  gap: 6px;
+}
+.zoomBtn,
+.resetBtn {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.zoomBtn {
+  width: 30px;
+  font-size: 15px;
+  line-height: 1;
+  padding: 5px 0;
+  text-align: center;
+}
+.zoomBtn:hover,
+.resetBtn:hover { border-color: var(--border-bright); color: var(--text); }
+/* The Aa names toggle: two glyphs, so it needs the smaller type of the text
+   buttons rather than the +/− size, and it lights up while labels are on. */
+.labelBtn { font-size: var(--fs-sm); }
+.labelBtnOn { border-color: var(--accent); color: var(--accent); }
+
+/* ── SVG pieces (stroke widths are in map units — a 1000-unit box) ─────── */
+
+.link {
+  stroke: rgba(214, 226, 236, 0.22);
+  stroke-width: 1.1;
+  pointer-events: none;
+}
+
+.node { cursor: pointer; }
+.regionDot,
+.sysDot {
+  stroke: var(--bg);
+  stroke-width: 1.4;
+  fill: var(--ramp0);
+}
+.node:hover .regionDot,
+.node:hover .sysDot { stroke: var(--text-bright); stroke-width: 2.4; }
+.nodeSelected .sysDot { stroke: var(--accent); stroke-width: 3; }
+
+.gateway { cursor: pointer; }
+.gatewayDot {
+  fill: none;
+  stroke: rgba(214, 226, 236, 0.45);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.gateway:hover .gatewayDot { stroke: var(--accent); }
+
+/* font-size, stroke-width and text-anchor are all set per render (see
+   REGION_LABEL_PX / placeLabels in UniverseMap.jsx): SVG text is sized in map
+   units, so a fixed font-size here would grow with every zoom step — and a
+   text-anchor in CSS would silently beat the attribute the placement pass sets
+   on labels it moves out to one side. */
+.regionLabel,
+.sysLabel {
+  font-family: var(--font-mono);
+  fill: var(--text);
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--bg);
+}
+.sysLabel { fill: var(--text-dim); }
+/* The selected system keeps its name at full strength. */
+.sysLabelOn { fill: var(--accent); }
+
+/* Sequential ramp (kills / traffic). */
+.ramp0 { fill: var(--ramp0); }
+.ramp1 { fill: var(--ramp1); }
+.ramp2 { fill: var(--ramp2); }
+.ramp3 { fill: var(--ramp3); }
+.ramp4 { fill: var(--ramp4); }
+.ramp5 { fill: var(--ramp5); }
+
+/* Qualitative sovereignty palette. */
+.sov0 { fill: var(--sov0); }
+.sov1 { fill: var(--sov1); }
+.sov2 { fill: var(--sov2); }
+.sov3 { fill: var(--sov3); }
+.sov4 { fill: var(--sov4); }
+.sov5 { fill: var(--sov5); }
+.sov6 { fill: var(--sov6); }
+.sov7 { fill: var(--sov7); }
+
+/* Faction-warfare occupier. */
+.fw_min { fill: var(--minmatar); }
+.fw_ama { fill: var(--amarr); }
+.fw_cal { fill: var(--caldari); }
+.fw_gal { fill: var(--gallente); }
+.fw_neutral { fill: #44606e; }
+.fw_text_min { color: var(--minmatar); }
+.fw_text_ama { color: var(--amarr); }
+.fw_text_cal { color: var(--caldari); }
+.fw_text_gal { color: var(--gallente); }
+.fw_text_neutral { color: var(--text); }
+
+/* Security status (the "Plain" overlay + the panel's dot). */
+.sec_high { fill: #4fd07a; }
+.sec_low  { fill: #e0a63a; }
+.sec_null { fill: #d0503a; }
+.sec_text_high { color: #4fd07a; }
+.sec_text_low  { color: #e0a63a; }
+.sec_text_null { color: #d0503a; }
+
+/* ── Side panels ──────────────────────────────────────────────────────── */
+
+.sideStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-bright);
+  font-size: 14px;
+  font-weight: 700;
+}
+.panelSub {
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  margin-top: 3px;
+}
+
+/* The .sec_* classes set SVG `fill`, which an HTML span ignores — the panel's
+   dot needs its own backgrounds. */
+.secDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  background: #44606e;
+}
+.secDot.sec_high { background: #4fd07a; }
+.secDot.sec_low  { background: #e0a63a; }
+.secDot.sec_null { background: #d0503a; }
+
+.statList {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  margin: 0 0 10px;
+}
+.statList > div {
+  display: contents;
+}
+.statList dt { color: var(--text-dim); }
+.statList dd { margin: 0; color: var(--text-bright); text-align: right; }
+
+.block { margin-bottom: 10px; }
+.blockLabel {
+  color: var(--text-dim);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.blockBody { color: var(--text); }
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.leaderList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* Each ranked row carries its own bar, so magnitude is read from the row
+   rather than by comparing twelve numbers. The bar underlines the row instead
+   of filling it: a full-height tint at any usable opacity turns each row into
+   a coloured chip with a name half inside it, while a rule under the text
+   states the same proportion and leaves the type alone. It's a positioned
+   child rather than a background gradient so the width can be a plain
+   percentage and the colour the ramp step the node has on the map. */
+.leaderBtn,
+.leaderRow {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 4px 6px 7px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.leaderBtn {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+}
+.leaderBtn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.05); }
+.leaderBtn:disabled { cursor: default; }
+.leaderBtn > *,
+.leaderRow > * { position: relative; }
+
+.leaderBar {
+  /* Full-bleed from the row's left edge, so the width can stay a plain
+     percentage of the row and the bars share one baseline to be read against. */
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.leaderBar.ramp0 { background: var(--ramp0); }
+.leaderBar.ramp1 { background: var(--ramp1); }
+.leaderBar.ramp2 { background: var(--ramp2); }
+.leaderBar.ramp3 { background: var(--ramp3); }
+.leaderBar.ramp4 { background: var(--ramp4); }
+.leaderBar.ramp5 { background: var(--ramp5); }
+/* Categorical rows carry their identity in the swatch, so their bar is a
+   neutral count — colouring it too would encode the same thing twice. */
+.leaderBar.barCat { background: var(--accent); opacity: 0.5; }
+
+.leaderRank {
+  color: var(--text-dim);
+  font-size: var(--fs-2xs);
+  min-width: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.leaderName {
+  /* min-width:0 is what lets the ellipsis happen: a flex item won't shrink
+     below its content's minimum width without it, so a long region name would
+     push the sparkline and value off the panel on a phone. */
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.leaderVal {
+  color: var(--text-bright);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.leaderSpark { display: inline-flex; align-items: center; opacity: 0.85; }
+.leaderDelta {
+  font-size: var(--fs-2xs);
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.delta_up   { color: var(--sell); }
+.delta_down { color: var(--danger); }
+.delta_flat { color: var(--text-dim); }
+.delta_new  { color: var(--warning); }
+
+/* Per-metric 24h trend rows in the selected-system panel. */
+.trendList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+}
+.trendRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+}
+.trendLabel { color: var(--text-dim); min-width: 38px; }
+.trendTotal {
+  color: var(--text-bright);
+  font-weight: 700;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.legendList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+}
+
+/* Same story as .secDot: the overlay classes only set SVG fill. */
+.legendSwatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: -1px;
+  background: #44606e;
+}
+.legendSwatch.fw_min { background: var(--minmatar); }
+.legendSwatch.fw_ama { background: var(--amarr); }
+.legendSwatch.fw_cal { background: var(--caldari); }
+.legendSwatch.fw_gal { background: var(--gallente); }
+.legendSwatch.secbg_high { background: #4fd07a; }
+.legendSwatch.secbg_low  { background: #e0a63a; }
+.legendSwatch.secbg_null { background: #d0503a; }
+.legendSwatch.sovbg0 { background: var(--sov0); }
+.legendSwatch.sovbg1 { background: var(--sov1); }
+.legendSwatch.sovbg2 { background: var(--sov2); }
+.legendSwatch.sovbg3 { background: var(--sov3); }
+.legendSwatch.sovbg4 { background: var(--sov4); }
+.legendSwatch.sovbg5 { background: var(--sov5); }
+.legendSwatch.sovbg6 { background: var(--sov6); }
+.legendSwatch.sovbg7 { background: var(--sov7); }
+
+.rampLegend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.rampSwatch {
+  width: 16px;
+  height: 10px;
+  display: inline-block;
+  border-radius: 2px;
+  background: var(--ramp0);
+}
+.rampSwatch.ramp0 { background: var(--ramp0); }
+.rampSwatch.ramp1 { background: var(--ramp1); }
+.rampSwatch.ramp2 { background: var(--ramp2); }
+.rampSwatch.ramp3 { background: var(--ramp3); }
+.rampSwatch.ramp4 { background: var(--ramp4); }
+.rampSwatch.ramp5 { background: var(--ramp5); }
+
+.legendHint {
+  color: var(--text-dim);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+/* Phones: 40px touch targets (0.162.0; --tap is 0 on desktop). */
+.leaderBtn, .overlayBtn, .zoomBtn, .resetBtn, .btnGhost { min-height: var(--tap); }

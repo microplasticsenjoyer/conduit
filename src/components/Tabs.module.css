@@ -1,0 +1,262 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Primary navigation tabs.
+
+   REDESIGN NOTE: the old design gave every section its own neon color and
+   pulsed the "action" tabs (yellow/red/blue/green/teal). That has been
+   replaced with a single unified accent (--accent). Every tab now reads in
+   --text-dim, lifts to the accent on hover, and shows a solid accent underline
+   when active. (The transitional per-section `tone_*` aliases are gone —
+   options no longer pass a tone.)
+   ──────────────────────────────────────────────────────────────────────── */
+
+.tabs {
+  position: relative;
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-ui);
+  flex-wrap: wrap;
+  justify-content: center;
+  /* No overflow clipping: needed so absolutely-positioned dropdowns are
+     visible. Narrow viewports wrap tabs onto a second row instead of
+     hiding them behind a menu. */
+}
+
+.tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  padding: 13px 18px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.tab:hover { color: var(--text-bright); }
+
+.active {
+  color: var(--accent);
+  font-weight: 700;
+  border-bottom-color: var(--accent);
+}
+
+.caret {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+/* The active child's name, appended to the group label so the bar says which
+ * tab you're on rather than just which menu it lives in. Dimmed so the group
+ * still reads as the primary label. */
+.groupCurrent {
+  opacity: 0.75;
+  font-weight: 400;
+}
+
+/* Group menus (0.112.0) ----------------------------------------------------
+   Each menu is a split button: the name (one click to the page you last used
+   there) and a ▾ that opens the list. They share one underline, so the pair
+   reads as one control. */
+
+.groupRoot {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.split {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.groupName,
+.caretBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+.groupName { padding: 13px 4px 13px 18px; }
+.caretBtn { padding: 13px 16px 13px 6px; }
+.groupName:hover,
+.caretBtn:hover { color: var(--text-bright); }
+/* Spelled out: `.split` is declared after `.active`, so at equal specificity
+   its transparent border would win and the active menu would lose its line. */
+.split.active { border-bottom-color: var(--accent); }
+.split.active .groupName,
+.split.active .caretBtn { color: var(--accent); font-weight: 700; }
+.groupRoot[data-open] .caretBtn { color: var(--accent); }
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 270px;
+  max-width: min(330px, calc(100vw - 24px));
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 0 0 var(--radius) var(--radius);
+  display: flex;
+  flex-direction: column;
+  z-index: 30;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.dropdown[data-align="right"] { left: auto; right: 0; }
+.dropdown[data-align="center"] { left: 50%; transform: translateX(-50%); }
+
+.dropdownItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  padding: 10px 16px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.dropdownItem + .dropdownItem { border-top: 1px solid var(--border); }
+.itemLabel { font-size: 13px; }
+/* What the page is. Never the item's accent colour — text stays in text ink. */
+.itemDesc {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+  color: var(--text-faint);
+}
+.dropdownItem:hover .itemDesc,
+.dropdownItem:focus-visible .itemDesc,
+.dropdownItemActive .itemDesc { color: var(--text-dim); }
+.dropdownItem:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.dropdownItemActive {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Classic variant (0.112.0) — the opt-in bar with every page as its own tab.
+   Eleven tabs at the menus' padding need ~1,370px and wrap even at 1440; at
+   11px a side they fit one row from a 1280px window up (measured in Chromium)
+   — on a Navigation page, whose "· Warzone" suffix is ~85px more, from 1366.
+   Narrower than that they wrap, as the old bar always did, and on a phone the
+   menus are drawn instead. */
+.tabsClassic .tab { padding: 13px 11px; }
+.tabsClassic .groupName { padding: 13px 3px 13px 11px; }
+.tabsClassic .caretBtn { padding: 13px 11px 13px 5px; }
+
+/* Bar variant (0.163.0) — the five menus inside the header's one row. They
+   fill its height so the active underline sits on the header's bottom edge,
+   and drop the "· page" suffix: the page header right under says the page. */
+.tabsBar {
+  border-bottom: none;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+.tabsBar .groupRoot { display: flex; }
+.tabsBar .split { margin-bottom: 0; }
+.tabsBar .groupCurrent { display: none; }
+.tabsBar .groupName { padding: 0 3px 0 12px; }
+.tabsBar .caretBtn { padding: 0 12px 0 4px; }
+.tabsBar .tab { padding: 0 12px; margin-bottom: 0; }
+
+/* Sub-tab variant (inside a tab: Finances, Doctrines, SRP, Forum). The shared
+   inner-tab row (index.css innerNav, 0.161.0) — the underline the Killboard,
+   Hunt and Routes views use too — so a page's views read as tabs everywhere
+   and never like the pill a filter or mode toggle uses (segNav). */
+
+.tabsSub {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 2px;
+  max-width: 100%;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
+}
+.tabsSub::-webkit-scrollbar { display: none; }
+.tabsSub .tab {
+  flex: none;
+  margin: 0 0 -1px;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tabsSub .tab:hover { color: var(--text); }
+.tabsSub .active,
+.tabsSub .active:hover {
+  background: none;
+  color: var(--text-bright);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Narrow viewports: tighten tab padding so wrapped rows feel compact. */
+@media (max-width: 640px) {
+  .tab {
+    padding: 10px 12px;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+  }
+  /* Five menu names fit one row on a phone only without the "· page" suffix;
+     the underline still says which menu you're in, and the page says the rest. */
+  .groupCurrent { display: none; }
+  .groupName { padding: 10px 2px 10px 9px; font-size: 12px; letter-spacing: 0.02em; }
+  .caretBtn { padding: 10px 9px 10px 3px; font-size: 12px; }
+  /* A list opens as a full-width sheet under the whole bar, so a menu near
+     either edge can't run off the screen. */
+  .groupRoot { position: static; }
+  .dropdown,
+  .dropdown[data-align="right"],
+  .dropdown[data-align="center"] {
+    left: 8px;
+    right: 8px;
+    transform: none;
+    min-width: 0;
+    max-width: none;
+  }
+  .tabsSub .tab {
+    padding: 11px 11px;
+    font-size: var(--fs-sm);
+  }
+}
+
+/* Phones: 40px touch targets (0.162.0; --tap is 0 on desktop). */
+.tab { min-height: var(--tap); }

@@ -1,0 +1,8 @@
+/* TrendTile — shared by the Killboard Overview and Home. */
+.delta { display: inline-block; line-height: 1.35; }
+.delta_good { color: var(--sell); }
+.delta_bad { color: var(--danger); }
+.delta_flat { color: var(--text-dim); }
+.mini { display: block; width: 100%; max-width: 9rem; height: 22px; margin: 2px 0; opacity: 0.85; }
+.miniKill { fill: var(--sell); }
+.miniLoss { fill: var(--danger); }

@@ -1,0 +1,61 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  text-align: center;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+/* The tile's family color (0.145.0): a top rule and a faint wash, from the
+   same tone that colors the value. A toneless tile keeps a neutral rule and no
+   wash; the label always says what the tile is, so color is never the only key. */
+.tile {
+  --tile-fam: var(--border-bright);
+  --tile-wash: transparent;
+  border-top: 2px solid var(--tile-fam);
+  background:
+    linear-gradient(180deg, var(--tile-wash) 0%, transparent 75%),
+    var(--bg-panel);
+}
+.tile[data-big] { --tile-fam: var(--accent); --tile-wash: var(--accent-soft); border-color: var(--border-bright); border-top-color: var(--tile-fam); }
+.tile[data-tone="sell"] { --tile-fam: var(--sell); --tile-wash: color-mix(in srgb, var(--sell) 9%, transparent); }
+.tile[data-tone="buy"] { --tile-fam: var(--buy); --tile-wash: color-mix(in srgb, var(--buy) 9%, transparent); }
+.tile[data-tone="loss"] { --tile-fam: var(--danger); --tile-wash: color-mix(in srgb, var(--danger) 9%, transparent); }
+.tile[data-tone="warn"] { --tile-fam: var(--warning); --tile-wash: color-mix(in srgb, var(--warning) 9%, transparent); }
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-bright);
+  overflow-wrap: anywhere;
+}
+.tile[data-big] .value { font-size: var(--fs-xl); color: var(--accent); }
+.value[data-tone="sell"] { color: var(--sell); }
+.value[data-tone="buy"] { color: var(--buy); }
+.value[data-tone="loss"] { color: var(--danger); }
+.value[data-tone="warn"] { color: var(--warning); }
+/* A tone the caller asked for wins over the headline tile's accent — without
+   these, `big` silently repainted a kill figure orange. */
+.tile[data-big] .value[data-tone="sell"] { color: var(--sell); }
+.tile[data-big] .value[data-tone="buy"] { color: var(--buy); }
+.tile[data-big] .value[data-tone="loss"] { color: var(--danger); }
+.tile[data-big] .value[data-tone="warn"] { color: var(--warning); }
+
+.sub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+}

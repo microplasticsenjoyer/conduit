@@ -1,0 +1,84 @@
+.wrap { display: flex; flex-direction: column; gap: 8px; }
+
+.controls {
+  display: flex; align-items: flex-end; flex-wrap: wrap;
+  gap: 12px;
+  border: 1px solid var(--border); background: var(--bg-panel);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.cLabel { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.1em; color: var(--text-dim); }
+.numInput {
+  font-family: var(--font-mono); font-size: 14px;
+  background: var(--bg); color: var(--text-bright);
+  border: 1px solid var(--border); padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  width: 70px;
+}
+.numInput:focus { outline: none; border-color: var(--accent); }
+.applyBtn {
+  font-family: var(--font-mono); font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  background: transparent; color: var(--accent);
+  border: 1px solid var(--accent); cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  transition: background 0.15s;
+}
+.applyBtn:hover { background: rgba(255,139,74,0.1); }
+.spacer { flex: 1; }
+.cacheAge { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); letter-spacing: 0.04em; }
+
+.summary {
+  display: flex; align-items: center;
+  border: 1px solid var(--border); background: var(--bg-panel); overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+.stat { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 16px 12px; gap: 4px; }
+.label { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.1em; color: var(--text-dim); }
+.value { font-family: var(--font-mono); font-size: 22px; color: var(--text-bright); letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.subValue { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); letter-spacing: 0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.share { color: var(--accent) !important; }
+.sell  { color: var(--sell); text-shadow: 0 0 12px rgba(95,211,138,0.2); }
+.buy   { color: var(--buy);  text-shadow: 0 0 12px rgba(116,182,214,0.2); }
+.split { color: var(--accent); text-shadow: 0 0 12px rgba(255,139,74,0.15); }
+.divider { width: 1px; height: 50px; background: var(--border); }
+
+@media (max-width: 640px) {
+  .stat { padding: 10px 4px; gap: 3px; min-width: 0; }
+  .value { font-size: 14px; letter-spacing: -0.02em; }
+  .label { font-size: var(--fs-2xs); }
+  .subValue { font-size: var(--fs-2xs); }
+  .divider { height: 36px; }
+}
+
+@media (max-width: 420px) {
+  .summary { flex-wrap: wrap; }
+  .stat { flex: 1 1 32%; padding: 8px 4px; }
+  .divider { display: none; }
+}
+
+/* ── Where the value is ─────────────────────────────────────────────────── */
+.valueBar {
+  padding: 10px 14px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.valueHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 8px; }
+.valueNote { font-size: var(--fs-xs); color: var(--text-faint); }
+.valueTrack { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--bg-input); }
+.valueSeg { min-width: 3px; background: var(--accent); }
+/* One hue, stepped by rank. "Other" is neutral: it is a remainder, not a rank. */
+.valueSeg[data-rank="0"], .valueSwatch[data-rank="0"] { background: var(--accent); }
+.valueSeg[data-rank="1"], .valueSwatch[data-rank="1"] { background: color-mix(in srgb, var(--accent) 78%, var(--bg-panel)); }
+.valueSeg[data-rank="2"], .valueSwatch[data-rank="2"] { background: color-mix(in srgb, var(--accent) 60%, var(--bg-panel)); }
+.valueSeg[data-rank="3"], .valueSwatch[data-rank="3"] { background: color-mix(in srgb, var(--accent) 45%, var(--bg-panel)); }
+.valueSeg[data-rank="4"], .valueSwatch[data-rank="4"] { background: color-mix(in srgb, var(--accent) 32%, var(--bg-panel)); }
+.valueSeg[data-rank="other"], .valueSwatch[data-rank="other"] { background: var(--border-bright); }
+.valueLegend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+.valueItem { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--fs-sm); }
+.valueSwatch { flex: none; width: 9px; height: 9px; border-radius: 2px; }
+.valueName { color: var(--text); max-width: 22ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.valuePct { font-family: var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }

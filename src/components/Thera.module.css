@@ -1,0 +1,470 @@
+/* Thera tab — EVE-Scout Thera/Turnur connections + per-member watch rules.
+   Class colors come from the swatch rules at the bottom (one per key in
+   whClasses.js's CLASS_ORDER). */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── header ─────────────────────────────────────────────────────────────── */
+
+.sub {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.sub a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.sub a:hover { text-decoration: underline; }
+
+.refreshBtn {
+  composes: uiBtn from global;
+}
+
+/* ── view switcher ──────────────────────────────────────────────────────── */
+
+.views { composes: segNav from global; }
+.viewBtn { composes: segBtn from global; }
+.viewBtnActive { composes: segOn from global; }
+
+.count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  background: var(--accent-glow);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-left: 6px;
+}
+/* On the filled active pill the accent-on-accent count would vanish. */
+.viewBtnActive .count { background: rgba(0, 0, 0, 0.18); color: var(--on-accent); }
+
+/* ── banners ────────────────────────────────────────────────────────────── */
+
+.error {
+  composes: errorBanner from global;
+}
+
+.warn {
+  border: 1px solid var(--warning);
+  background: rgba(224, 162, 90, 0.09);
+  color: var(--warning);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: var(--fs-md);
+}
+
+.help {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-dim);
+  line-height: 1.55;
+  max-width: 70ch;
+}
+
+.help code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  background: var(--bg-input);
+  border-radius: 3px;
+  padding: 1px 5px;
+  color: var(--text);
+}
+
+.empty {
+  composes: emptyState from global;
+  margin: 0;
+  padding: 26px 0;
+}
+
+/* ── stat strip ─────────────────────────────────────────────────────────── */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+
+
+
+/* ── filters ────────────────────────────────────────────────────────────── */
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.search {
+  flex: 1 1 260px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  padding: 8px 11px;
+}
+
+.select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  padding: 8px 11px;
+}
+
+/* ── connections table ──────────────────────────────────────────────────── */
+
+.tableWrap {
+  max-height: 62vh;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-bright);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+.table tbody td {
+  border-bottom: 1px solid var(--border);
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+
+.table tbody tr:hover { background: var(--accent-soft); }
+
+.sysCell { text-align: left !important; }
+
+.sysLink {
+  font-family: var(--font-mono);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+
+.sysLink:hover { color: var(--accent); text-decoration: underline; }
+
+.shattered {
+  color: var(--insurgency);
+  margin-left: 5px;
+  font-size: var(--fs-xs);
+}
+
+.effectCell,
+.dim {
+  color: var(--text-dim);
+}
+
+.sigCell code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.hub {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.dying {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* A cell, not a flex box: `display: flex` on a <td> takes it out of the
+   table's row box, so its row rule drew short and out of line. */
+.staticsCell {
+  text-align: center;
+  white-space: nowrap;
+}
+.staticsCell > * + * { margin-left: 4px; }
+
+/* ── class chips ────────────────────────────────────────────────────────── */
+
+.classChip,
+.staticChip {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--swatch, var(--border-bright));
+  color: var(--swatch, var(--text-dim));
+  background: color-mix(in srgb, var(--swatch, transparent) 12%, transparent);
+}
+
+/* One rule per key in whClasses.js's CLASS_ORDER — the JSX looks these up
+   dynamically (`styles['cls_' + suffix]`), which the cssModuleClasses test
+   cannot see, so a missing key here fails silently as an unstyled chip. */
+.cls_c1 { --swatch: #4a7f9e; }
+.cls_c2 { --swatch: #3f8a7d; }
+.cls_c3 { --swatch: #63914a; }
+.cls_c4 { --swatch: #9a8b3f; }
+.cls_c5 { --swatch: #a4693c; }
+.cls_c6 { --swatch: #a8414d; }
+.cls_c13 { --swatch: #7a6ba0; }
+.cls_thera { --swatch: #d8b24a; }
+.cls_drifter { --swatch: #9aa3ad; }
+.cls_hs { --swatch: var(--sell); }
+.cls_ls { --swatch: var(--warning); }
+.cls_ns { --swatch: var(--danger); }
+.cls_pochven { --swatch: var(--insurgency); }
+.cls_unknown { --swatch: var(--text-faint); }
+
+/* ── watch rules ────────────────────────────────────────────────────────── */
+
+.watchBar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.newBtn {
+  composes: uiBtnSolid from global;
+  align-self: flex-start;
+}
+
+.watchList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.watchItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+}
+
+.watchOff { opacity: 0.55; }
+
+.watchMain {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.watchLabel {
+  font-family: var(--font-ui);
+  font-size: 0.93rem;
+  color: var(--text-bright);
+}
+
+.watchSummary {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.watchActions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.smallBtn {
+  composes: uiBtnGhost from global;
+  font-size: var(--fs-sm);
+  padding: 5px 10px;
+}
+
+.dangerBtn {
+  composes: uiBtnDanger from global;
+  font-size: var(--fs-sm);
+  padding: 5px 10px;
+}
+
+/* ── rule editor ────────────────────────────────────────────────────────── */
+
+.editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  padding: 15px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--fs-md);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.field input,
+.field select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  letter-spacing: normal;
+  text-transform: none;
+  padding: 7px 10px;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.chip {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: normal;
+  text-transform: none;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.chip:hover { border-color: var(--border-bright); color: var(--text); }
+
+.chipOn {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.editorActions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+}
+
+.saveBtn {
+  composes: uiBtnSolid from global;
+}
+
+@media (max-width: 720px) {
+  .tableWrap { max-height: none; }
+}
+
+/* ── Alert health (leadership) ─────────────────────────────────────────────
+   Diagnostics, so the vocabulary is deliberately the same one Admin → Usage
+   uses for its warnings — a director reading both should not have to learn two
+   colour schemes for "this needs doing something about". */
+
+.flags {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.flags li {
+  border-left: 3px solid var(--border);
+  background: var(--bg-input);
+  border-radius: 0 4px 4px 0;
+  padding: 8px 12px;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.flagCrit { border-left-color: var(--danger); }
+.flagWarn { border-left-color: var(--warning); }
+
+.healthBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: var(--fs-sm);
+}
+
+.ruleFilters {
+  display: block;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  margin-top: 2px;
+}
+
+.okCount {
+  color: var(--sell);
+  font-weight: 600;
+}
+
+.neverFired { color: var(--warning); }
+
+.flagCell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+
+.okChip,
+.warnChip,
+.infoChip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.okChip   { border-color: var(--sell);    color: var(--sell); cursor: default; }
+.warnChip { border-color: var(--warning); color: var(--warning); }
+.infoChip { color: var(--text-dim); }
+
+.note {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  margin: 12px 0 0;
+}

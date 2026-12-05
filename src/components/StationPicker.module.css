@@ -1,0 +1,15 @@
+.field { display: flex; flex-direction: column; gap: 4px; }
+.label { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.1em; color: var(--text-dim); }
+.select {
+  font-family: var(--font-mono); font-size: var(--fs-md);
+  background: var(--bg); color: var(--text-bright);
+  border: 1px solid var(--border); padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  min-width: 240px; max-width: 100%; cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .field { width: 100%; }
+  .select { min-width: 0; width: 100%; }
+}
+.select:focus { outline: none; border-color: var(--accent); }
