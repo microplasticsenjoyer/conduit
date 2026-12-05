@@ -1,0 +1,150 @@
+/* Jita price history under the Build Calculator's result (0.154.0). The
+   IncomeCharts pattern: a readout on top, SVGs stretched to the box, and every
+   label in HTML over them so text never stretches. Price and volume are two
+   charts on one time axis — never one chart with two y-scales. */
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.title {
+  composes: sectionTitle from global;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.empty {
+  composes: emptyState from global;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px 16px;
+}
+.stats > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.statLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.statValue {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.statValue[data-tone="gain"] { color: var(--sell); }
+.statValue[data-tone="loss"] { color: var(--danger); }
+
+.readout {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.5em;
+}
+.readout strong { color: var(--text-bright); font-weight: 600; margin-right: 4px; }
+.dim { color: var(--text-dim); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.keyAvg,
+.keyMa {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--accent);
+}
+.keyMa { border-top: 2px dashed var(--text-dim); }
+
+.plot { position: relative; height: 170px; }
+.volPlot { position: relative; height: 70px; }
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+  border-radius: var(--radius-sm);
+}
+.svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.grid { stroke: var(--border); stroke-dasharray: 3 4; stroke-width: 1; }
+.crosshair { stroke: var(--text-faint); stroke-width: 1; stroke-dasharray: 2 3; }
+.avgLine {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.maLine {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+}
+.dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg-panel);
+  pointer-events: none;
+}
+.gridLabel {
+  position: absolute;
+  left: 4px;
+  transform: translateY(-120%);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.subTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.bar { fill: var(--text-dim); opacity: 0.55; }
+.barOn { fill: var(--accent); }
+
+.endAxis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+}

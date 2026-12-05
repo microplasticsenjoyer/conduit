@@ -1,0 +1,27 @@
+.spark {
+  display: inline-block;
+  vertical-align: middle;
+  overflow: visible;
+}
+
+.up   { color: var(--sell); }
+.down { color: var(--danger); }
+.flat { color: var(--text-dim); }
+
+.markHigh { fill: var(--sell); }
+.markLow  { fill: var(--danger); }
+
+/* Optional reference line (e.g. the round-open baseline price). */
+.baseline {
+  stroke: var(--text-dim);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  opacity: 0.6;
+}
+
+.empty {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  opacity: 0.5;
+}

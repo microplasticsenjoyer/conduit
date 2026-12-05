@@ -1,0 +1,85 @@
+.section {
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.01);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 6px 8px;
+  border-bottom: 1px solid transparent;
+}
+
+.toggle {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  padding: 6px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.toggle:hover { color: var(--accent); }
+
+.caret { color: var(--accent); font-size: 14px; }
+
+.subtle { color: var(--text-dim); letter-spacing: 0.04em; font-size: var(--fs-xs); margin-left: 4px; }
+
+.sideToggle { display: inline-flex; gap: 0; }
+.sideBtn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.sideBtn + .sideBtn { border-left: none; }
+.sideBtnActive { color: var(--accent); border-color: var(--accent); background: rgba(255,139,74,0.06); }
+
+.error {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--danger);
+  padding: 16px;
+  text-align: center;
+}
+
+.wrapper { overflow-x: auto; border-top: 1px solid var(--border); }
+.table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--fs-sm); }
+.table th {
+  padding: 8px 10px;
+  text-align: right;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  background: rgba(0,0,0,0.3);
+}
+.thName { text-align: left !important; }
+/* Over the right-aligned .tdNum price cells (0.107.0 — was never defined). */
+.thNum { text-align: right; font-variant-numeric: tabular-nums; }
+.table td { padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.table tbody tr:last-child td { border-bottom: none; }
+.table tbody tr:hover { background: rgba(255,139,74,0.03); }
+.tdName { text-align: left; color: var(--text); }
+.tdNum  { text-align: right; color: var(--text-dim); }
+.best { color: var(--sell) !important; font-weight: 600; }
+.bestCol { color: var(--accent) !important; letter-spacing: 0.06em; font-size: var(--fs-xs); }
+
+@media (max-width: 640px) {
+  .tdName { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

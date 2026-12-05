@@ -1,0 +1,39 @@
+.wrap { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.map {
+  width: 100%;
+  height: auto;
+  max-height: 22rem;
+  display: block;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+}
+.jump { stroke: var(--border); opacity: 0.8; }
+.bgDot { fill: var(--border-bright); }
+.node { cursor: pointer; outline: none; }
+.bubble { stroke: var(--bg-input); transition: stroke 0.12s; }
+.node:hover .bubble,
+.node:focus-visible .bubble { stroke: var(--text-bright); }
+/* Ink, not the bubble's color; the halo keeps a name legible over jump lines. */
+.label {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg-input);
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1rem; }
+.legend { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.ramp {
+  display: inline-block; width: 3.5rem; height: 0.6rem; border-radius: 2px;
+  background: linear-gradient(to right, var(--danger), var(--text-dim), var(--sell));
+}
+.sizeKey { display: inline-flex; align-items: center; gap: 0.25rem; margin-left: 0.6rem; }
+.sizeDotS, .sizeDotL { display: inline-block; border-radius: 50%; background: var(--text-dim); }
+.sizeDotS { width: 0.35rem; height: 0.35rem; }
+.sizeDotL { width: 0.75rem; height: 0.75rem; }
+.readout { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.readout b { color: var(--text-bright); font-weight: 600; }
+.off { margin: 0; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-faint); }

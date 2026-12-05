@@ -1,0 +1,70 @@
+.group {
+  display: inline-flex;
+  gap: 0;
+}
+
+.compact .btn { padding: 3px 8px; font-size: var(--fs-xs); }
+
+.btn {
+  composes: uiBtn from global;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  white-space: nowrap;
+}
+
+.secondary {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-left-width: 0;
+  opacity: 0.85;
+}
+
+.needsScope {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+/* ── Right-click menu ─────────────────────────────────────────────────────── */
+.menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 220px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  padding: 4px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+}
+
+.menuTitle {
+  padding: 6px 10px 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+}
+.item:hover, .item:focus-visible { background: var(--accent-soft); color: var(--text-bright); }
+
+.sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}

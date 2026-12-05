@@ -1,0 +1,28 @@
+/* Footer switch: two words in the footer's own mono type, the chosen one in
+   the accent. Quiet by design — it sits beside the version number. */
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.label { margin-right: 4px; }
+
+.option {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.option:hover { color: var(--text-bright); }
+.option[data-on] {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  cursor: default;
+}

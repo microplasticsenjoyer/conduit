@@ -1,0 +1,35 @@
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.6rem;
+}
+/* Clickable variant: the tile becomes a <button>, so it has to shed the button
+   chrome the browser gives it and inherit the surrounding typography. */
+.clickable {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.clickable:hover { border-color: var(--accent-dim); background: var(--accent-soft); }
+.clickable:hover .label { color: var(--text-bright); }
+
+.ringWrap { position: relative; display: inline-flex; }
+.value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  color: var(--text-bright);
+  font-size: 1.05rem;
+}
+.label { font-family: var(--font-mono); color: var(--text); font-size: var(--fs-md); }
+.sub { color: var(--text-dim); font-size: var(--fs-xs); }
+/* Reference tick across the ring (see `marker`). */
+.marker { stroke: var(--text-bright); stroke-width: 2; stroke-linecap: round; }

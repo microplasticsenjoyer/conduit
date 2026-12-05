@@ -1,0 +1,66 @@
+/* The page header (0.161.0): title over a one-line description, the page's
+   controls on the right of the same block. Stacked rather than "TITLE ·
+   description" on one line: on a phone that line wrapped and opened with a
+   stray dot. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  column-gap: 16px;
+  row-gap: 10px;
+  margin: 2px 0 14px;
+}
+
+.text { min-width: 0; }
+
+.title { composes: pageTitle from global; }
+
+.desc {
+  composes: pageSubtitle from global;
+  margin: 4px 0 0;
+}
+
+/* The page's controls, then Copy link (0.174.0) last. */
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* The portal host for <PageActions>. Empty on most pages, so it takes no room. */
+.right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.right:empty { display: none; }
+
+.share {
+  composes: uiBtnGhost from global;
+  min-height: var(--tap);
+  white-space: nowrap;
+}
+
+/* <PageActions> with no header to portal into (a render test). */
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Phones with the bottom tab bar (0.163.0): the header bar already names the
+   page, so only the page's controls stay; with none, nothing is drawn. */
+.head[data-compact] .text { display: none; }
+.head[data-compact]:has(.right:empty) { display: none; }
+
+@media (max-width: 640px) {
+  .head { margin-bottom: 10px; }
+  .side, .right { margin-left: 0; justify-content: flex-start; }
+}

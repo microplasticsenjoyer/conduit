@@ -22,9 +22,9 @@
 
 .label {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--text-dim);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -32,10 +32,11 @@
 .select, .search {
   background: var(--bg-input);
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text);
-  padding: 8px 10px;
+  padding: 9px 12px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
   min-width: 280px;
   transition: border-color 0.15s;
 }
@@ -48,10 +49,11 @@
 .indexSelect {
   background: var(--bg-input);
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text);
-  padding: 8px 10px;
+  padding: 9px 12px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   min-width: 200px;
   cursor: pointer;
   transition: border-color 0.15s;
@@ -61,10 +63,11 @@
 .numInput {
   background: var(--bg-input);
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text);
-  padding: 8px 10px;
+  padding: 9px 12px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
   width: 120px;
   transition: border-color 0.15s;
 }
@@ -79,57 +82,90 @@
 .numInput[type=number] { -moz-appearance: textfield; }
 
 .calcBtn {
-  background: transparent;
-  border: 1px solid var(--accent-dim);
-  color: var(--accent);
-  padding: 8px 16px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--on-accent);
+  padding: 10px 20px;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: background 0.15s, border-color 0.15s;
   white-space: nowrap;
 }
 
 .calcBtn:hover {
-  border-color: var(--accent);
-  color: var(--text-bright);
+  background: var(--text-bright);
+  border-color: var(--text-bright);
 }
 
 .meta {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   letter-spacing: 0.08em;
   text-align: left;
 }
 
 .cacheAge {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   opacity: 0.85;
   margin-top: 3px;
   letter-spacing: 0.06em;
 }
 
-.loading {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--accent-dim);
-  letter-spacing: 0.1em;
-  padding: 40px 0;
+.comingSoon {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text-faint);
+  padding: 40px 20px;
   text-align: center;
-  animation: pulse 1s ease-in-out infinite;
+  letter-spacing: 0.02em;
 }
 
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
 .error {
-  background: rgba(255, 68, 68, 0.08);
-  border: 1px solid rgba(255, 68, 68, 0.3);
-  color: #ff6b6b;
+  background: rgba(242, 119, 107, 0.08);
+  border: 1px solid rgba(242, 119, 107, 0.3);
+  border-radius: var(--radius);
+  color: var(--danger);
   padding: 12px 16px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.retryBtn {
+  background: transparent;
+  border: 1px solid rgba(242, 119, 107, 0.5);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.retryBtn:hover { background: rgba(242, 119, 107, 0.12); }
+
+.incompleteBanner {
+  background: rgba(255, 152, 0, 0.07);
+  border: 1px solid rgba(255, 152, 0, 0.35);
+  border-radius: var(--radius);
+  color: var(--warning);
+  padding: 9px 14px;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.02em;
 }
 
 /* ── Type filter chips ───────────────────────────────────────────────────── */
@@ -141,12 +177,14 @@
 }
 
 .chip {
+  min-height: var(--tap);
   background: transparent;
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text-dim);
-  padding: 4px 10px;
+  padding: 5px 12px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.1em;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
@@ -157,8 +195,8 @@
 
 .chipActive {
   border-color: var(--accent) !important;
-  color: var(--accent) !important;
-  background: rgba(0, 200, 255, 0.07);
+  color: var(--on-accent) !important;
+  background: var(--accent);
 }
 
 .tableToolbar {
@@ -178,11 +216,12 @@
 .toggleBtn {
   background: transparent;
   border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
   color: var(--text-dim);
-  padding: 6px 14px;
+  padding: 7px 14px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.1em;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color 0.15s, color 0.15s;
@@ -198,31 +237,39 @@
   color: var(--accent) !important;
 }
 
-.wrapper { border: 1px solid var(--border); overflow-x: auto; }
+.wrapper { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; overflow-x: auto; }
 
-.table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+.table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--fs-md); font-weight: 500; }
 
 .table thead { background: rgba(0,0,0,0.3); position: sticky; top: 0; z-index: 1; }
 
 .table th {
-  padding: 9px 12px; text-align: right; font-size: 10px; font-weight: 400; letter-spacing: 0.1em;
+  padding: 9px 12px; text-align: center; font-size: var(--fs-2xs); font-weight: 400; letter-spacing: 0.1em;
   color: var(--text-dim); border-bottom: 1px solid var(--border);
   cursor: pointer; user-select: none; white-space: nowrap; transition: color 0.15s;
 }
 .table th:hover { color: var(--accent); }
 
 .thName { text-align: left !important; }
-.thNum { text-align: right; }
+.thNum { text-align: center; }
 .thHighlight { color: var(--accent) !important; }
 
 .table td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .table tbody tr:last-child td { border-bottom: none; }
 .table tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
-.table tbody tr:hover { background: rgba(0,200,255,0.04); }
+.table tbody tr:hover { background: rgba(255,139,74,0.04); }
 
 .unknown { opacity: 0.45; }
-.tdName { text-align: left; color: var(--text); max-width: 320px; }
-.tdNum { text-align: right; color: var(--text); white-space: nowrap; }
+.tdName { text-align: left; color: var(--text); max-width: 340px; text-wrap: pretty; }
+/* Desktop only: give names room so "Amarr Navy Battleship Blueprint Copy" is
+   two lines, not five. A phone keeps the narrow column — there the ISK/LP
+   figure beside it is what must stay on screen. */
+@media (min-width: 768px) {
+  .tdName { min-width: 16rem; }
+  /* Twelve columns with SELLS/DAY (0.175.0): tighter gutters keep ISK/LP on screen. */
+  .table th, .table td { padding-left: 8px; padding-right: 8px; }
+}
+.tdNum { text-align: center; color: var(--text); white-space: nowrap; }
 
 .sell { color: var(--sell) !important; }
 .buy  { color: var(--buy)  !important; }
@@ -248,8 +295,9 @@
 /* Item name + copy button row */
 .nameRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
 }
 
 .copyBtn {
@@ -257,7 +305,7 @@
   border: none;
   color: var(--text-dim);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   padding: 0 2px;
   opacity: 0;
   transition: opacity 0.15s, color 0.15s;
@@ -271,11 +319,12 @@
 .copyBtnDone { color: var(--sell) !important; opacity: 1 !important; }
 
 .multibuyBtn {
-  background: rgba(0, 200, 255, 0.06);
+  background: var(--accent-soft);
   border: 1px solid var(--border);
+  border-radius: 5px;
   color: var(--text-dim);
   cursor: pointer;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   padding: 1px 6px;
   letter-spacing: 0.06em;
   font-family: inherit;
@@ -294,21 +343,23 @@
 }
 
 .offerCount {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   color: var(--text-dim);
-  background: rgba(0,200,255,0.07);
+  background: var(--accent-soft);
   border: 1px solid var(--border);
+  border-radius: 5px;
   padding: 1px 5px;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
 .builtBadge {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   color: var(--accent);
-  background: rgba(0,200,255,0.07);
+  background: var(--accent-soft);
   border: 1px solid var(--accent);
-  padding: 1px 5px;
+  border-radius: 5px;
+  padding: 1px 6px;
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
@@ -318,26 +369,27 @@
   flex-wrap: wrap;
   gap: 4px 8px;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 
 .input::before { content: "↳ "; opacity: 0.5; }
 
 /* Faded red background for rows where ISK/LP sell is negative */
-.rowNegative { background: rgba(255, 68, 68, 0.05) !important; }
+.rowNegative { background: rgba(242, 119, 107, 0.05) !important; }
 
 /* ── Top Picks ────────────────────────────────────────────────────────────── */
 .topPicks {
   margin-bottom: 12px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--border-bright);
-  background: rgba(0, 200, 255, 0.03);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
 }
 
 .topPicksLabel {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   color: var(--accent);
   letter-spacing: 0.14em;
@@ -369,20 +421,21 @@
 
 .topPickCard {
   border: 1px solid var(--border);
-  padding: 8px 12px;
+  border-radius: var(--radius);
+  padding: 9px 13px;
   display: flex;
   flex-direction: column;
   gap: 5px;
   min-width: 150px;
   max-width: 220px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--bg-elevated);
 }
 
 .topPickName {
   color: var(--text);
   text-decoration: none;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -401,33 +454,33 @@
 
 .topPickVal {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: bold;
   color: var(--sell);
 }
 
 .topPickValNeg {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: bold;
   color: var(--danger);
 }
 
 .topPickCardNeg {
-  border-color: rgba(255, 68, 68, 0.35) !important;
-  background: rgba(255, 68, 68, 0.06) !important;
+  border-color: rgba(242, 119, 107, 0.35) !important;
+  background: rgba(242, 119, 107, 0.06) !important;
 }
 
 .topPickVolVal {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: bold;
   color: var(--text);
 }
 
 .topPickStatLabel {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   color: var(--text-dim);
   letter-spacing: 0.1em;
 }
@@ -438,7 +491,7 @@
   border: none;
   color: var(--text-dim);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--fs-md);
   padding: 0 2px;
   opacity: 0;
   transition: opacity 0.15s, color 0.15s;
@@ -460,8 +513,9 @@
 }
 
 .compareModal {
-  background: #0d1117;
+  background: var(--bg-panel);
   border: 1px solid var(--border-bright);
+  border-radius: var(--radius-lg);
   max-width: 560px;
   width: 90%;
   max-height: calc(80vh / var(--ui-zoom));
@@ -488,7 +542,7 @@
 
 .compareModalSub {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   color: var(--accent);
   letter-spacing: 0.14em;
   margin-top: 3px;
@@ -511,19 +565,19 @@
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 
 .compareTh {
   text-align: left;
   padding: 6px 10px;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 400;
   color: var(--accent);
   letter-spacing: 0.12em;
   border-bottom: 1px solid var(--border);
 }
-.compareThR { text-align: right; }
+.compareThR { text-align: center; }
 
 .compareTd {
   padding: 8px 10px;
@@ -531,23 +585,28 @@
   color: var(--text);
   vertical-align: middle;
 }
-.compareTdR { text-align: right; }
+.compareTdR { text-align: center; }
 
 .compareTable tbody tr:last-child td { border-bottom: none; }
 
-.compareRowCurrent { background: rgba(0, 200, 255, 0.07); }
+.compareRowCurrent { background: rgba(255, 139, 74, 0.07); }
 .compareRowBest td:first-child { border-left: 2px solid var(--sell); }
 
 .compareCorpLink {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
   transition: color 0.15s;
 }
 .compareCorpLink:hover { color: var(--accent); text-decoration: underline; }
 
 .compareCurrentBadge {
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   color: var(--accent);
-  background: rgba(0, 200, 255, 0.1);
+  background: rgba(255, 139, 74, 0.1);
   border: 1px solid var(--accent-dim);
   padding: 1px 4px;
   letter-spacing: 0.08em;
@@ -561,7 +620,7 @@
 
 .compareFooter {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   border-top: 1px solid var(--border);
   padding-top: 12px;
@@ -578,15 +637,274 @@
   .numInput { width: 88px; }
 
   .calcBtn { min-height: 44px; }
-  .toggleBtn { min-height: 36px; padding: 6px 14px; }
+  .toggleBtn { min-height: var(--tap); padding: 6px 14px; }
 
-  .tableToolbar { flex-wrap: nowrap; }
+  .tableToolbar { flex-wrap: wrap; }
   .meta { flex: 1; min-width: 0; }
+  .toolbarBtns { flex-wrap: wrap; justify-content: flex-end; }
 }
 
 /* ── Desktop (≥768px) ─────────────────────────────────────────────────────── */
 @media (min-width: 768px) {
   .table { font-size: 15px; }
-  .table th { font-size: 11px; }
+  .table th { font-size: var(--fs-xs); }
   .highlight { font-size: 16px; }
+}
+
+/* A figure that depends on a price we don't have (0.110.0) — its own muted
+   tone, so "unknown" never reads as a green zero or a red loss. */
+.unpriced { color: var(--text-dim); }
+.inputUnpriced { color: var(--warning); text-decoration: underline dotted; }
+
+/* 30-day price trend + the ISK/LP comparison bar. */
+.tdSpark { text-align: center; vertical-align: middle !important; }
+.sparkNone { color: var(--text-faint); }
+.lpBar { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: var(--bg-input); overflow: hidden; }
+.lpBarFill { display: block; height: 100%; border-radius: 2px; background: var(--sell-dim); }
+
+/* ── Faction LP worth (price guide, 0.175.0) ─────────────────────────────── */
+.worth {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+}
+
+.worthHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.worthHead .toggleBtn { min-height: var(--tap); }
+.worthHead .topPicksLabel { margin-bottom: 0; display: inline-flex; align-items: center; gap: 4px; }
+
+/* Six stores: 3 × 2 on a desktop, 2 × 3 on a tablet (0.175.1 — auto-fill
+   wrapped them 4 + 2 with a gap; the page's max width makes 6 across too
+   cramped even on a wide screen). Phones get the swipe strip below. */
+.worthGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.worthCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  transition: border-color 0.15s;
+}
+
+.worthPick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 10px 13px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+  flex: 1;
+}
+
+.worthRetry {
+  min-height: var(--tap);
+  margin: 0 13px 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--warning);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  align-self: flex-start;
+}
+.worthCard:hover { border-color: var(--accent-dim); }
+.worthCardCurrent { border-color: var(--accent); }
+
+.worthIdentity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.worthLogo { width: 32px; height: 32px; border-radius: 4px; flex: none; background: var(--bg-input); }
+.worthNames { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.worthFaction {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.worthCorp {
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.worthValueRow { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+
+.worthValue {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--sell);
+  font-variant-numeric: tabular-nums;
+}
+
+.worthUnit { font-size: var(--fs-2xs); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+
+.worthLine { font-size: var(--fs-sm); color: var(--text); }
+.worthLine b { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.worthThin { color: var(--warning); }
+
+.worthNote {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.worthNoteClip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.worthBest { color: var(--text); }
+
+/* ── Liquidity tags, phone cards, planner (0.175.0) ──────────────────────── */
+.liqTag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  padding: 0 5px;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.liq_liquid { color: var(--sell-dim); }
+.liq_rarely { color: var(--buy); }
+.liq_slow, .liq_small { color: var(--text-dim); }
+.liq_spiked { color: var(--warning); }
+
+.tagRow { margin-top: 4px; }
+
+.hiddenNote, .dimNote { color: var(--text-dim); font-size: var(--fs-xs); }
+
+a.toggleBtn { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* Phone card list — replaces the table at ≤640px. */
+.cardList { display: flex; flex-direction: column; gap: 8px; }
+.cardSort { display: flex; align-items: center; gap: 10px; }
+.cardSort .select { flex: 1; }
+
+.offerCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.offerCardHead {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+
+.offerCardName { font-size: var(--fs-md); font-weight: 600; line-height: 1.3; }
+.offerCardTags { display: flex; gap: 6px; flex-wrap: wrap; }
+.offerCardTags:empty { display: none; }
+
+.offerCardStats { display: flex; align-items: flex-end; gap: 16px; }
+.offerCardStat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.offerCardStat:first-child { flex: 1; }
+.offerCardBig { font-size: var(--fs-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+.offerCardVal { font-size: var(--fs-base); font-weight: 600; font-variant-numeric: tabular-nums; }
+.offerCardLabel { font-size: var(--fs-2xs); color: var(--text-dim); letter-spacing: 0.08em; }
+.offerCardSpark { align-self: center; }
+
+.offerCardBody {
+  border-top: 1px solid var(--border);
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.offerCardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-family: var(--font-mono);
+}
+.offerCardGrid div { display: flex; justify-content: space-between; gap: 8px; }
+.offerCardGrid dt { font-size: var(--fs-2xs); color: var(--text-dim); letter-spacing: 0.06em; }
+.offerCardGrid dd { margin: 0; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+
+.offerCardActions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Spend my LP. */
+.planner {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plannerInputs { display: flex; gap: 12px; flex-wrap: wrap; }
+.plannerTotals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.plannerTotals b { font-variant-numeric: tabular-nums; }
+.plannerTable { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--fs-sm); }
+.plannerTable th, .plannerTable td { padding: 6px 10px; }
+.planner > .toggleBtn { align-self: flex-start; }
+/* A long plan scrolls inside a ~10-row box instead of pushing the store down. */
+.plannerScroll { max-height: 420px; overflow-y: auto; }
+.plannerScroll thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-panel); }
+
+@media (min-width: 641px) and (max-width: 1000px) {
+  .worthGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  /* The price guide becomes a swipeable strip, so the list starts on screen one. */
+  .worthGrid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 4px;
+  }
+  .worthGrid > .worthCard { flex: 0 0 82%; scroll-snap-align: start; }
+  .worth { padding: 10px 12px; }
+
+  /* Planner: item, redemptions, sell-for and ISK/LP fit a phone. */
+  .plannerTable th:nth-child(3), .plannerTable td:nth-child(3),
+  .plannerTable th:nth-child(4), .plannerTable td:nth-child(4),
+  .plannerTable th:nth-child(7), .plannerTable td:nth-child(7) { display: none; }
+  .plannerTable th, .plannerTable td { padding: 6px 6px; }
 }

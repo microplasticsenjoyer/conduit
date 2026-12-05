@@ -1,0 +1,117 @@
+/* Net worth over time. The axis is NOT zero-based when the series is
+   clustered — see the component header and the .caption rule at the bottom,
+   which is what makes that honest rather than misleading. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.total {
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  color: var(--text-bright);
+  letter-spacing: -0.01em;
+}
+
+.deltaRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.up   { color: var(--buy); }
+.down { color: var(--danger); }
+
+.pct { color: var(--text-dim); }
+
+.range {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.plot {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+  padding: 2px 0;
+}
+
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dot {
+  fill: var(--accent);
+  cursor: pointer;
+}
+
+/* Hollow: a carried-forward point is "no new reading", not "unchanged", and
+   the two must not read alike. */
+.dotCarried {
+  fill: var(--bg-panel);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  cursor: pointer;
+}
+
+.axis {
+  position: relative;
+  height: 16px;
+}
+
+.tick {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.tip {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  color: var(--text-dim);
+}
+
+.carriedNote {
+  color: var(--warning);
+  font-style: normal;
+}
+
+/* Not a tooltip and not small print. A lifted axis exaggerates every move on
+   the chart, and the reader is told so in the same glance. */
+.caption {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+}

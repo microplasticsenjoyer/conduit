@@ -1,0 +1,129 @@
+/* Appraise → Abyssal modules → Should I roll? */
+.wrap { display: flex; flex-direction: column; gap: 14px; }
+
+.pickRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.label { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.12em; color: var(--text-dim); }
+.select {
+  min-height: var(--tap); padding: 6px 10px; max-width: 100%;
+  background: var(--bg-input); color: var(--text); border: 1px solid var(--border-bright); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: var(--fs-md);
+}
+.picker { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.search {
+  min-height: var(--tap); padding: 6px 10px; width: 160px; max-width: 100%;
+  background: var(--bg-input); color: var(--text); border: 1px solid var(--border-bright); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: var(--fs-md);
+}
+.note { margin: 0; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.6; }
+
+/* Filters: one row above the table, wrapping on phones. */
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.facet { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.facet :global(.segNav) { flex-wrap: wrap; }
+.facet :global(.segBtn) { min-height: var(--tap); }
+
+/* The Spread column's marks, explained once. */
+.legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
+  font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim);
+}
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { overflow: visible; }
+.scale { margin-left: auto; color: var(--text-faint); }
+@media (max-width: 640px) { .scale { margin-left: 0; } }
+
+.tableWrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-panel); }
+.table { width: 100%; font-family: var(--font-mono); font-size: var(--fs-md); border-collapse: collapse; }
+.table th, .table td { padding: 7px 10px; text-align: right; white-space: nowrap; vertical-align: middle; }
+.table tbody tr + tr td { border-top: 1px solid var(--border); }
+.left { text-align: left !important; }
+.dim { color: var(--text-dim); font-size: var(--fs-sm); }
+.unknown { color: var(--text-faint); }
+
+.rangeTh { text-align: center !important; }
+.rangeTd { width: 20%; min-width: 120px; }
+.baseTd { white-space: normal !important; min-width: 220px; }
+.baseName { display: flex; flex-direction: column; line-height: 1.25; padding: 4px 0; }
+.meta { color: var(--text-dim); font-size: var(--fs-xs); }
+.range { display: block; width: 100%; height: 16px; }
+.whisker { stroke: var(--text-dim); stroke-width: 1.5; fill: none; }
+.box { fill: #6b5f52; stroke: none; }
+.median { stroke: var(--text-bright); stroke-width: 2; }
+.costMark { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.costLine { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 2; }
+
+.row { cursor: pointer; }
+.row:hover td { background: rgba(255, 255, 255, 0.03); }
+.rowOpen { cursor: pointer; }
+.rowOpen td { background: rgba(255, 255, 255, 0.05); }
+.expand {
+  display: inline-flex; align-items: flex-start; gap: 6px; min-height: var(--tap);
+  padding: 0; border: none; background: none; cursor: pointer; text-align: left;
+  font: inherit; color: var(--text-bright);
+}
+.expand:hover { color: var(--accent); }
+.caret { display: inline-block; width: 12px; padding-top: 4px; flex: none; color: var(--text-dim); }
+
+.tone_good { color: var(--sell); }
+.tone_mid { color: var(--warning); }
+.tone_poor { color: var(--danger); }
+.tone_unknown { color: var(--text-faint); }
+
+/* Expanded row: tiles, then the distribution. */
+.detailRow > td { padding: 0 !important; white-space: normal !important; text-align: left !important; background: var(--bg-input); }
+.detail { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; }
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.chartHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-top: 4px; }
+.chartLegend { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.chartLegend > span { display: inline-flex; align-items: center; gap: 6px; }
+.swAbove, .swBelow { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.swAbove { background: #199e70; }
+.swBelow { background: #6b5f52; }
+.tip { min-height: 1.4em; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text); }
+.chartBox { width: 100%; min-width: 0; }
+.chartBox svg { display: block; }
+.axis { stroke: var(--border-bright); stroke-width: 1; }
+.barAbove { fill: #199e70; }
+.barBelow { fill: #6b5f52; }
+.barHover { stroke: var(--text-bright); stroke-width: 1.5; }
+.costRule { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.costText { fill: var(--text); font-family: var(--font-mono); font-size: var(--fs-xs); }
+.tick { fill: var(--text-dim); font-family: var(--font-mono); font-size: var(--fs-2xs); }
+
+/* Phones: the sort picker replaces the header, and each row becomes a card. */
+.sortPhone { display: none; }
+@media (max-width: 640px) {
+  .sortPhone { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tableWrap { overflow-x: visible; }
+  .table thead { display: none; }
+  .table, .table tbody { display: block; }
+  .row, .rowOpen {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 10px;
+    grid-template-areas: "base base base base" "muta muta cost rolls" "range range range range" "typ odds profit avg";
+    padding: 8px 12px 10px;
+  }
+  .table tbody tr + tr { border-top: 1px solid var(--border); }
+  .table tbody tr + tr td { border-top: none; }
+  .row td, .rowOpen td { padding: 3px 0; border: none !important; text-align: left !important; white-space: normal; background: none !important; }
+  .rowOpen { background: rgba(255, 255, 255, 0.05); }
+  .row td[data-label]::before, .rowOpen td[data-label]::before {
+    content: attr(data-label); display: block;
+    font-size: var(--fs-2xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint);
+  }
+  .row td.baseTd::before, .rowOpen td.baseTd::before, .row td.rangeTd::before, .rowOpen td.rangeTd::before { display: none; }
+  .baseTd { grid-area: base; min-width: 0; }
+  .mutaTd { grid-area: muta; }
+  .costTd { grid-area: cost; }
+  .rollsTd { grid-area: rolls; }
+  .rangeTd { grid-area: range; width: auto; min-width: 0; padding: 6px 0 !important; }
+  .typTd { grid-area: typ; }
+  .oddsTd { grid-area: odds; }
+  .profitTd { grid-area: profit; }
+  .avgTd { grid-area: avg; }
+  .detailRow { display: block; }
+  .detailRow > td { display: block; }
+  .detail { padding: 12px; }
+}

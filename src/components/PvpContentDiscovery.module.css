@@ -1,0 +1,445 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ── Controls ──────────────────────────────────────────────────────────── */
+
+.controls {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.input {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 8px 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  min-width: 180px;
+}
+.input:focus { outline: none; border-color: var(--accent-dim); }
+select.input { min-width: 90px; }
+
+.btn {
+  background: transparent;
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  padding: 8px 20px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn:hover:not(:disabled) { background: var(--accent-glow); border-color: var(--accent); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btnGhost {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.1s, border-color 0.1s, color 0.1s;
+}
+.btnGhost:hover { background: rgba(255,255,255,0.04); border-color: var(--border-bright); color: var(--text); }
+
+/* ── States ────────────────────────────────────────────────────────────── */
+
+.loading {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  padding: 36px 0;
+  text-align: center;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+/* Indeterminate scan progress bar. */
+.progress {
+  position: relative;
+  height: 3px;
+  width: 100%;
+  background: var(--border);
+  overflow: hidden;
+}
+.progressBar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 40%;
+  background: var(--accent);
+  animation: pvpSlide 1.1s ease-in-out infinite;
+}
+@keyframes pvpSlide {
+  0%   { left: -40%; }
+  100% { left: 100%; }
+}
+
+/* "Hide quiet systems" checkbox in the controls row. */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+  padding-bottom: 8px; /* baseline-align with the inputs (form is flex-end) */
+}
+.toggle input { accent-color: var(--accent); cursor: pointer; }
+
+.error {
+  background: rgba(242, 119, 107, 0.08);
+  border: 1px solid rgba(242, 119, 107, 0.3);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+}
+
+.empty { composes: emptyState from global; }
+
+.subtitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.subtitle strong { color: var(--text-bright); }
+.partial { color: var(--buy); }
+
+/* Phase two of a scan is in flight — the zKill columns are still filling in.
+   Distinct from .partial, which means the fetch finished and came back empty. */
+.enriching { color: var(--text-dim); }
+
+/* Placeholder for a zKill-derived cell phase two hasn't reported on yet.
+   Sized to the dash it replaces so rows don't shift when the value lands. */
+.cellPending {
+  display: inline-block;
+  width: 26px;
+  height: 8px;
+  vertical-align: middle;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--bg-panel) 25%, var(--border) 50%, var(--bg-panel) 75%);
+  background-size: 200% 100%;
+  /* Local keyframes rather than index.css's .skeletonRow shimmer: a module
+     only scopes animation names it declares itself, so borrowing the global
+     one would depend on how the bundler resolves an undeclared name. */
+  animation: pvpCellShimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes pvpCellShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Capital-activity banner above the nearby table. */
+.capAlert {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--warning);
+  background: rgba(224, 162, 90, 0.08);
+  border: 1px solid rgba(224, 162, 90, 0.3);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  letter-spacing: 0.03em;
+}
+.capAlert strong { color: var(--text-bright); }
+
+/* Nearby-list "what's dying here" composition tag. */
+.compTag {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  padding: 1px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+  cursor: help;
+}
+.compCap {
+  color: var(--warning);
+  border-color: rgba(224, 162, 90, 0.4);
+  font-weight: 700;
+}
+
+/* ── Table ─────────────────────────────────────────────────────────────── */
+
+.tableWrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 460px; /* ~12 rows; scroll the rest, keep the header pinned */
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.table th {
+  text-align: center;
+  padding: 9px 12px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  background: var(--bg-panel);
+  box-shadow: inset 0 -1px 0 var(--border); /* survives sticky-header scroll */
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.table th:hover { color: var(--accent); }
+/* thLeft/tdLeft kept for the markup, but everything centers now (per design). */
+.thLeft { text-align: center; }
+
+.table td {
+  text-align: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(30, 42, 54, 0.5);
+  color: var(--text);
+  white-space: nowrap;
+}
+.tdLeft { text-align: center; }
+.tdLink { color: var(--accent-dim); }
+.tdLink a { color: var(--accent-dim); text-decoration: none; }
+.tdLink a:hover { color: var(--accent); }
+
+.row { cursor: pointer; transition: background 0.1s; }
+.row:hover { background: rgba(255, 139, 74, 0.05); }
+
+/* System-name button inside a row: looks like the plain cell text, exists so
+   the drill-down is reachable by keyboard (the row onClick is pointer-only). */
+.sysLink {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.sysLink:hover { color: var(--accent); }
+.rowActive { background: rgba(255, 139, 74, 0.09); }
+.rowActive:hover { background: rgba(255, 139, 74, 0.12); }
+.rowHome td { border-bottom-color: var(--border); }
+
+.hot { color: var(--text-bright); font-weight: 700; }
+
+.homeTag, .partial {
+  font-size: var(--fs-2xs);
+}
+.homeTag {
+  margin-left: 7px;
+  color: var(--accent);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  padding: 1px 5px;
+  letter-spacing: 0.1em;
+}
+
+/* faction-warfare / insurgency badge (from the Warzone tab's cache) */
+.fwTag {
+  margin-left: 7px;
+  font-size: var(--fs-2xs);
+  padding: 1px 5px;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.fwContested  { color: var(--buy); border-color: var(--buy-dim); }
+.fwInsurgency { color: var(--insurgency); border-color: #6b46a8; }
+
+/* security badges */
+.sec {
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+/* Color comes from an inline style (secColor) keyed on the exact sec value so
+   the badge matches the in-game security-status palette. */
+
+.split { display: inline-flex; gap: 8px; }
+.solo { color: var(--accent); }
+.gang { color: var(--text-dim); }
+
+/* ── Drill-down ────────────────────────────────────────────────────────── */
+
+.detail {
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detailTitle {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: 0.05em;
+}
+.detailDim { color: var(--text-dim); font-weight: 400; font-size: var(--fs-sm); }
+
+.detailActions { display: flex; gap: 8px; }
+
+.detailStats {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.detailStats strong { color: var(--text-bright); }
+
+/* Active gangs / repeat killers in the drill-down. */
+.gangs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gangsLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.gangList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.gangChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  transition: border-color 0.1s, background 0.1s;
+}
+.gangChip:hover { border-color: var(--border-bright); background: rgba(255,255,255,0.04); }
+.gangName { color: var(--text-bright); font-weight: 600; }
+.gangBadge {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 5px;
+}
+.gangAlliance { color: var(--accent); border-color: var(--accent-dim); }
+.gangMeta { color: var(--text-dim); }
+
+/* class filter chips */
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.filterDivider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 3px;
+}
+
+.preset {
+  background: transparent;
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  padding: 4px 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+.preset:hover { background: var(--accent-glow); }
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  padding: 4px 9px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition: all 0.1s;
+}
+.chip:hover { border-color: var(--border-bright); }
+.chipOn {
+  border-color: var(--accent-dim);
+  color: var(--text-bright);
+  background: var(--accent-glow);
+}
+.chipCount { color: var(--text-dim); margin-left: 3px; }
+.chipOn .chipCount { color: var(--accent); }
+
+.classTag { color: var(--text-dim); }
+.classCap { color: var(--buy); font-weight: 700; }
+
+@media (max-width: 640px) {
+  .table { font-size: var(--fs-xs); }
+  .table th, .table td { padding: 6px 8px; }
+}
