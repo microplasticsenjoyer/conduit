@@ -1,0 +1,308 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* Faction colors for the warzone bars — brighter than the Warzone map's
+     territory tints, which sit under labels on a map; these are thin bars. */
+  --fac-ama: #d9b44a;
+  --fac-min: #cc6633;
+  --fac-cal: #7fbbe6;
+  --fac-gal: #5aa86e;
+  --fac-neutral: var(--text-faint);
+}
+
+/* Announcements has its own module: HomeAnnouncements.module.css. */
+
+/* ── Needs you ─────────────────────────────────────────────────────────── */
+.needs {
+  padding: 12px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+}
+.needsHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.needsList { display: flex; flex-wrap: wrap; gap: 8px; }
+.needChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  text-align: left;
+  cursor: pointer;
+}
+.needChip:hover { background: var(--accent-glow); border-color: var(--accent); }
+.needLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.needAmt { font-family: var(--font-mono); color: var(--text-bright); }
+.needGo { color: var(--accent); }
+
+.allClear { color: var(--text-dim); font-size: var(--fs-md); }
+.quiet { color: var(--text-faint); font-size: var(--fs-md); }
+/* Unknown gets its own tone — never the loss red, never the all-clear. */
+.unavailable { color: var(--text-faint); font-size: var(--fs-md); font-style: italic; }
+
+/* ── Panels ────────────────────────────────────────────────────────────── */
+/* Two columns (0.161.0): the wide one for news and the corp, a rail for the
+   glanceable panels. Flex columns, not one grid, so a tall panel on one side
+   never leaves a gap on the other. */
+.cols { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.main, .rail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.zones { display: flex; flex-direction: column; gap: 14px; }
+.zone { min-width: 0; }
+.zoneName {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-bright);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+.zoneName:hover { color: var(--accent); }
+.needMore { align-self: center; color: var(--text-dim); font-size: var(--fs-sm); }
+.panel {
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.panelHead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.panelTitle { composes: sectionTitle from global; }
+.panelLink {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.panelLink:hover { color: var(--accent); }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; flex: 1; min-width: 0; }
+.pvpTop { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+
+.foot { margin-top: 8px; color: var(--text-faint); font-size: var(--fs-xs); }
+.foot[data-warn] { color: var(--warning); }
+
+/* ── Kills ─────────────────────────────────────────────────────────────── */
+.killList, .shortList, .topicList { list-style: none; display: flex; flex-direction: column; }
+.killRow {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 4px 6px 8px;
+  background: none;
+  border: none;
+  border-left: 2px solid var(--sell-dim);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.killList li:last-child .killRow { border-bottom: none; }
+.killRow[data-loss] { border-left-color: var(--danger); }
+.killRow:hover { background: var(--accent-soft); }
+.killShip { width: 32px; height: 32px; border-radius: 4px; background: var(--bg-input); }
+.killMain { display: flex; flex-direction: column; min-width: 0; }
+.killName { font-size: var(--fs-md); color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.killSub { font-size: var(--fs-xs); color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.killValue { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text); font-variant-numeric: tabular-nums; }
+/* Value in the kill/loss color — the row's "Kill"/"Loss" word and side rule
+   still carry it, so color is never the only cue. An unpriced value stays plain. */
+.killValue[data-tone="kill"] { color: var(--sell); }
+.killValue[data-tone="loss"] { color: var(--danger); }
+
+/* ── Bars ──────────────────────────────────────────────────────────────── */
+.segBar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bg-input); }
+.seg { min-width: 4px; }
+.seg[data-status="in_stock"], .swatch[data-status="in_stock"] { background: var(--sell); }
+.seg[data-status="low"], .swatch[data-status="low"] { background: var(--warning); }
+.seg[data-status="needed"], .swatch[data-status="needed"] { background: var(--danger); }
+.seg[data-fac="ama"] { background: var(--fac-ama); }
+.seg[data-fac="min"] { background: var(--fac-min); }
+.seg[data-fac="cal"] { background: var(--fac-cal); }
+.seg[data-fac="gal"] { background: var(--fac-gal); }
+.seg[data-fac="neutral"] { background: var(--fac-neutral); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: var(--fs-xs); color: var(--text-dim); }
+.legendItem { display: inline-flex; align-items: center; gap: 5px; }
+.legendItem strong { font-family: var(--font-mono); color: var(--text-bright); font-weight: 600; }
+.swatch { width: 8px; height: 8px; border-radius: 2px; }
+
+.shortList { margin-top: 10px; }
+.shortRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: var(--fs-md); }
+.shortName { color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shortDoc { color: var(--text-faint); font-size: var(--fs-xs); white-space: nowrap; }
+.shortCount { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.shortCount[data-status="low"] { color: var(--warning); }
+.shortCount[data-status="needed"] { color: var(--danger); }
+.more { padding-top: 4px; color: var(--text-faint); font-size: var(--fs-xs); }
+
+.hold { margin-bottom: 8px; }
+.zoneStats { color: var(--text-dim); font-size: var(--fs-sm); }
+.zoneStats strong { font-family: var(--font-mono); color: var(--text-bright); font-weight: 600; }
+.zoneStats [data-warn] strong { color: var(--warning); }
+.holdLabels { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: var(--fs-sm); color: var(--text-dim); }
+.holdLabels strong { font-family: var(--font-mono); }
+.holdLabels [data-fac="ama"] { color: var(--fac-ama); }
+.holdLabels [data-fac="min"] { color: var(--fac-min); }
+.holdLabels [data-fac="cal"] { color: var(--fac-cal); }
+.holdLabels [data-fac="gal"] { color: var(--fac-gal); }
+
+/* ── Forum strip ───────────────────────────────────────────────────────── */
+.topicList li { min-width: 0; border-bottom: 1px solid var(--border); }
+.topicList li:last-child { border-bottom: none; }
+.topicRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: var(--fs-md);
+  text-align: left;
+  cursor: pointer;
+}
+.topicRow:hover .topicTitle { color: var(--accent); }
+.topicTitle { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topicMeta { flex: none; margin-left: auto; color: var(--text-faint); font-family: var(--font-mono); font-size: var(--fs-xs); white-space: nowrap; }
+/* Always drawn so titles line up; lit only for an unread topic. */
+.unreadDot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: transparent; align-self: center; }
+.unreadDot[data-on] { background: var(--accent); }
+
+@media (max-width: 800px) {
+  .pvpTop { flex-direction: column; align-items: center; }
+  .pvpTop .tiles { width: 100%; }
+}
+/* Phone / narrow: one column, and the two columns dissolve so panels can be
+   ordered across them — Jump back in right after Action items, not under the
+   whole PvP card. */
+@media (max-width: 900px) {
+  .cols { display: flex; flex-direction: column; align-items: stretch; }
+  .main, .rail { display: contents; }
+  .slotAnn { order: 1; }
+  .slotNeeds { order: 2; }
+  .slotJump { order: 3; }
+  .slotPvp { order: 4; }
+  .slotKills { order: 5; }
+  .slotWz { order: 6; }
+  .slotStock { order: 7; }
+  .slotForum { order: 8; }
+}
+.needsList + .unavailable { margin-top: 8px; }
+
+/* ── Status strip (0.161.0) ────────────────────────────────────────────── */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  padding: 10px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.hello { font-size: var(--fs-md); color: var(--text); margin-right: auto; }
+@media (max-width: 640px) { .hello { flex-basis: 100%; } .spark { margin-left: 6px; } }
+.hello b { color: var(--text-bright); font-weight: 600; }
+.helloNeeds { color: var(--accent); font-weight: 600; }
+.helloClear { color: var(--sell); }
+.stripStat { display: inline-flex; flex-wrap: wrap; align-items: center; row-gap: 4px; white-space: nowrap; font-family: var(--font-mono); font-size: var(--fs-sm); }
+.stripStat b { color: var(--text-bright); font-weight: 500; }
+.stripDim { color: var(--text-dim); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--text-faint); }
+.dot[data-up] { background: var(--sell); box-shadow: 0 0 6px var(--sell); }
+.vip { margin-left: 8px; padding: 0 5px; border: 1px solid var(--warning); border-radius: 4px; color: var(--warning); font-size: var(--fs-2xs); }
+.spark { margin: 0 8px 0 10px; overflow: visible; }
+.spark polyline { fill: none; stroke: var(--buy); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.sparkPeak { fill: var(--sell); }
+.sparkLow { fill: var(--danger); }
+.peakNum { color: var(--sell) !important; }
+.lowNum { color: var(--danger) !important; }
+
+/* ── Jump back in ──────────────────────────────────────────────────────── */
+.jump { display: flex; flex-wrap: wrap; gap: 6px; }
+.jumpChip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  color: var(--text-bright);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+.jumpChip:hover { border-color: var(--accent); color: var(--accent); }
+.jumpGroup { color: var(--text-faint); font-family: var(--font-mono); font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ── PvP chips: four hues, each with an icon and a label ───────────────── */
+.chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.chip {
+  --c: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--c) 7%, var(--bg-elevated));
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--c);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--c); }
+.chip[data-tone="pilots"] { --c: var(--accent); }
+.chip[data-tone="top"] { --c: #b263de; }
+.chip[data-tone="kill"] { --c: var(--sell); }
+.chip[data-tone="loss"] { --c: var(--danger); }
+.chipIcon, .chipImg { flex: none; width: 32px; height: 32px; border-radius: 6px; }
+.chipIcon { display: grid; place-items: center; font-size: 15px; background: color-mix(in srgb, var(--c) 22%, transparent); }
+.chipImg { background: var(--bg-input); }
+.chipImg[data-round] { border-radius: 50%; box-shadow: 0 0 0 2px var(--c); }
+.chipText { display: flex; flex-direction: column; min-width: 0; }
+.chipLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); }
+.chipValue { color: var(--text-bright); font-weight: 600; font-size: var(--fs-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chipSub { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1100px) { .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── Warzone gain note ─────────────────────────────────────────────────── */
+.gain { margin: 0 6px; padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: var(--fs-2xs); white-space: nowrap; background: color-mix(in srgb, currentColor 16%, transparent); }
+.holdNote { margin-top: 4px; color: var(--text-faint); font-size: var(--fs-xs); }
+.inlineLink { padding: 0; background: none; border: none; color: var(--accent); font: inherit; cursor: pointer; }
+.inlineLink:hover { text-decoration: underline; }
+
+/* Phones: 40px touch targets (0.162.0; --tap is 0 on desktop). */
+.needChip, .panelLink { min-height: var(--tap); }
+.jumpChip { min-height: max(36px, var(--tap)); }
+@media (max-width: 640px) { .topicRow { padding: 12px 0; } }

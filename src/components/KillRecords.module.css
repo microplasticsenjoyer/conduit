@@ -1,0 +1,41 @@
+.wrap { display: flex; flex-direction: column; gap: 1.1rem; }
+.sub { margin: 0; color: var(--text-dim); font-family: var(--font-mono); font-size: var(--fs-md); }
+.controls { display: inline-flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.btn { composes: uiBtn from global; padding: 0.4rem 0.9rem; }
+.stamp { color: var(--text-dim); font-size: var(--fs-sm); }
+.error { composes: errorBanner from global; }
+.empty { composes: emptyState from global; padding: 1.5rem 0; }
+.caption { margin: 0; color: var(--text-dim); font-family: var(--font-mono); font-size: var(--fs-xs); }
+
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem; }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.records { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+@media (max-width: 760px) { .records { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .records { grid-template-columns: 1fr; } }
+/* Centered, like the stat tiles above and the kill cards below. */
+.record {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.2rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  min-width: 0;
+}
+/* A streak that is still running. */
+.recordLive { border-top-color: var(--sell); }
+.recordLabel { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+.recordValue { font-family: var(--font-mono); font-size: 1.6rem; line-height: 1.15; color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.recordLoss { color: var(--danger); }
+.recordDetail { font-family: var(--font-mono); font-size: var(--fs-md); color: var(--text); }
+.recordNote { font-size: var(--fs-xs); color: var(--text-dim); }
+
+@media (max-width: 640px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls { margin-left: 0; }
+}

@@ -1,0 +1,10 @@
+/* Hunt (0.142.0): the switch between its two inner tabs, Ratters and Fights —
+   the shared inner-tab row (index.css innerNav, 0.161.0) under the page
+   header App draws. */
+.wrap { display: flex; flex-direction: column; gap: 1rem; }
+.nav { composes: innerNav from global; }
+.navBtn { composes: innerNavBtn from global; }
+.navOn { composes: innerNavOn from global; }
+
+/* Phones: 40px touch targets (0.162.0; --tap is 0 on desktop). */
+.navBtn, .navOn { min-height: var(--tap); }

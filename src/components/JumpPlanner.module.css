@@ -1,0 +1,697 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Jump Planner (0.118.0) — the Hunter look: framed, numbered
+   sections under a control bar.
+
+   Colour: the site's ink, security in EVE's own colours (hunterLogic's
+   secColor), the brand orange (--accent) for the controls and a corp cyno
+   spot, and --danger only beside the ⚔ glyph and a number (kills). A tight
+   hop is a word with ⚠, in the warning colour. The one exception is 01
+   Route's colour families (0.118.1) — see the Totals block.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.page {
+  --hud: #110d09;
+  /* 01 Route's stat families — what kind of number a tile or column is. */
+  --fam-distance: #3987e5;
+  --fam-fuel: #749c0b;
+  --fam-time: #d55181;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 18px;
+  container-type: inline-size;
+  container-name: jump;
+}
+.body { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+.pageNote { margin: 0; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-faint); }
+
+/* ── Control bar: cells split by the 1px grid gap ───────────────────────── */
+.barWrap { display: flex; flex-direction: column; gap: 0; }
+.bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-bright);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  overflow: hidden;
+}
+@container jump (max-width: 1000px) { .bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container jump (max-width: 560px) { .bar { grid-template-columns: 1fr; } }
+.cell {
+  padding: 9px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  background: var(--hud);
+}
+.cellWide { grid-column: span 2; }
+@container jump (max-width: 560px) { .cellWide { grid-column: auto; } }
+/* A phone folds the ship & options cells behind one summary line. */
+.howToggle {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 9px 14px;
+  background: var(--hud);
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+}
+.howSummary { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text); }
+@container jump (max-width: 560px) {
+  .howToggle { display: flex; }
+  .bar[data-how="closed"] .howCell { display: none; }
+}
+.cellLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+}
+.cellValue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.pair { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; min-width: 0; cursor: pointer; }
+.input, .select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  min-width: 0;
+  max-width: 100%;
+}
+.input { width: 160px; }
+.inputNum { width: 70px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+.segBtn, .segOn {
+  background: transparent;
+  border: 0;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.segOn { background: var(--accent-soft); color: var(--text-bright); }
+.btnSolid { composes: uiBtnSolid from global; padding: 4px 12px; font-size: var(--fs-xs); }
+.btnGhost { composes: uiBtnGhost from global; padding: 3px 8px; font-size: var(--fs-xs); text-decoration: none; }
+.btnDanger { composes: uiBtnDanger from global; padding: 3px 8px; font-size: var(--fs-xs); }
+.linkBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.linkBtn:hover { color: var(--accent); }
+
+.subBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+.subBar b { color: var(--text-bright); }
+.avoidList { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.importForm { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.importForm .input { width: 260px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--border-bright);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--bg-elevated);
+}
+.chipX {
+  background: none;
+  border: 0;
+  color: var(--text-faint);
+  cursor: pointer;
+  font-size: var(--fs-md);
+  line-height: 1;
+  padding: 0 3px;
+}
+.chipX:hover { color: var(--text-bright); }
+
+.dim { color: var(--text-dim); }
+.faint { color: var(--text-faint); font-size: var(--fs-xs); }
+
+.notice {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  padding: 9px 14px;
+  border-left: 3px solid var(--text-dim);
+  background: var(--hud);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text);
+}
+.notice b { color: var(--text-bright); }
+.hint { margin-top: 6px; font-size: var(--fs-sm); }
+.empty {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  padding: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+.foot { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-faint); line-height: 1.6; text-align: center; margin: 0; }
+
+/* ── Sections ───────────────────────────────────────────────────────────── */
+.secBox {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  min-width: 0;
+}
+.secHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-bright);
+  border-radius: 6px 6px 0 0;
+  flex-wrap: wrap;
+}
+.secNum {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 3px;
+  padding: 1px 6px;
+  letter-spacing: 0.06em;
+}
+.secTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--text-bright);
+  text-transform: uppercase;
+  margin: 0;
+}
+.secMeta { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+.secAside { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-faint); }
+.secFoot { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--border); }
+
+/* ── Totals ─────────────────────────────────────────────────────────────── */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border-bottom: 1px solid var(--border);
+}
+@container jump (max-width: 1000px) { .totals { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container jump (max-width: 520px) { .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile {
+  /* Three fixed rows — label, value, sub-lines — so the six tiles line up
+     row for row whatever each says (0.119.0). Tiles in one grid row already
+     share a height; these keep their insides on the same lines. */
+  display: grid;
+  grid-template-rows: 14px 34px 30px;
+  row-gap: 5px;
+  align-items: center;
+  justify-items: center;
+  padding: 12px 12px 11px;
+  background: var(--bg-panel);
+  font-family: var(--font-mono);
+  text-align: center;
+  min-width: 0;
+}
+.tileLabel {
+  max-width: 100%;
+  font-size: var(--fs-2xs);
+  line-height: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The value centred on the tile; a gauge's ring sits in the left track, so
+   it never pushes the number off-centre. */
+.tileMain {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+}
+.tileMain > .tileValue { grid-column: 2; }
+.tileMain > .ring { grid-column: 1; justify-self: end; }
+/* Stat-tile values in the UI sans, proportional figures (the dataviz rule the
+   Hunter's Quick look follows). */
+.tileValue {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--text-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.tileSub {
+  align-self: start;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: var(--fs-2xs);
+  line-height: 15px;
+  color: var(--text-dim);
+}
+.tileSubLine { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile[data-warn] .tileSub { color: var(--warning); }
+
+/* Colour families (0.118.1): each tile, and the table column under it, wears
+   the colour of the kind of number it is — distance blue (Jumps, Light years,
+   the Jump column), fuel green (isotopes, their Jita price, the Fuel column),
+   time magenta (Waiting, Fatigue on arrival, Then wait, Fatigue). Identity
+   only: values and labels stay in text ink, and a status keeps its own mark —
+   the fuel bay warning is an amber bottom edge plus its words, never a family
+   colour (amber, red and the brand orange are left out of the families on
+   purpose: they mean warn, kills and "you"). Steps from the dataviz skill's
+   reference palette; validated with its validate_palette.js (dark, on
+   --bg-panel #1b1510) over ALL three pairs, since at 3 tiles to a row each
+   family sits above each other one: worst colour-blind ΔE 10.7 (fuel / time,
+   deuteranopia), worst normal-vision 26.5, all ≥ 3:1. Swapping blue for the
+   reference violet fails (ΔE 1.9 against blue's neighbour under protanopia),
+   so re-run the validator before changing any of the three. */
+.page [data-fam="distance"] { --fam: var(--fam-distance); }
+.page [data-fam="fuel"] { --fam: var(--fam-fuel); }
+.page [data-fam="time"] { --fam: var(--fam-time); }
+.tile[data-fam] {
+  box-shadow: inset 0 2px 0 var(--fam);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fam) 13%, var(--bg-panel)), var(--bg-panel) 78%);
+}
+.tile[data-fam][data-warn] { box-shadow: inset 0 2px 0 var(--fam), inset 0 -2px 0 var(--warning); }
+.tile[data-fam] .tileLabel::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--fam);
+  vertical-align: 1px;
+}
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+.tableWrap { overflow-x: auto; }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.table th, .table td { padding: 7px 10px; text-align: center; vertical-align: middle; }
+.table td { white-space: nowrap; }
+.table thead th {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  border-bottom: 1px solid var(--border-bright);
+  white-space: nowrap;
+}
+/* The family under a column's name: the same colour as its tile above. */
+.table thead th[data-fam] { box-shadow: inset 0 -2px 0 var(--fam); color: var(--text-dim); }
+.row td { border-top: 1px solid var(--border); }
+.row[data-role="from"] td, .row[data-role="to"] td { background: var(--hud); }
+.row[data-current] td { background: var(--accent-soft); }
+.sysCell { text-align: left !important; white-space: nowrap; }
+.sys { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.sys b { color: var(--text-bright); }
+.sec { font-weight: 700; }
+.region { font-size: var(--fs-2xs); color: var(--text-faint); }
+.spotTag {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.viaTag, .currentTag {
+  margin-left: 6px;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-bright);
+  border-radius: 3px;
+  padding: 0 4px;
+  color: var(--text-dim);
+}
+.sys .viaTag { margin-left: 0; }
+.stations { border-bottom: 1px dotted var(--text-faint); cursor: help; }
+.kills { color: var(--danger); }
+.hot { color: var(--danger); font-weight: 700; }
+.borderline { color: var(--warning); white-space: nowrap; }
+/* Dotlan's "(9 jumps)": the leg by stargate, under its light years. */
+.gateCount { display: block; font-size: var(--fs-2xs); color: var(--text-faint); white-space: nowrap; cursor: help; }
+.actions { white-space: nowrap; }
+.actions > * + * { margin-left: 4px; }
+.noteCell { max-width: 280px; white-space: normal; }
+
+/* ── Quieter route ──────────────────────────────────────────────────────── */
+.saferLine { font-family: var(--font-mono); font-size: var(--fs-sm); padding: 12px 14px 4px; text-align: center; color: var(--text); }
+.saferList {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  margin: 6px auto 4px;
+  padding: 0 14px 0 34px;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* ── Alternatives ───────────────────────────────────────────────────────── */
+.altGroup + .altGroup { border-top: 1px solid var(--border-bright); }
+.altHead { font-family: var(--font-mono); font-size: var(--fs-sm); padding: 10px 14px 4px; color: var(--text); }
+.altHead b { color: var(--text-bright); }
+.more { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-faint); text-align: center; padding: 6px 14px 10px; }
+
+/* ── Cyno spots ─────────────────────────────────────────────────────────── */
+.spotForm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+}
+.spotForm .input:nth-of-type(2) { width: 320px; }
+.inlineForm { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.inlineForm .input { width: 200px; }
+
+/* ── 0.119.0: section actions, callouts ─────────────────────────────────── */
+.secActions { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.secActions .seg { background: var(--bg-input); }
+.secActions .segBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.callout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: var(--hud);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.callout b { color: var(--text-bright); }
+
+/* ── Fatigue gauges: a ring in the two time tiles, a bar under each figure ─
+   A ring is a share of one whole — here EVE's cap (30 min reactivation, 5 h
+   fatigue) — which is what a ring can honestly say. Time-family magenta, on a
+   neutral track; the number beside it stays in text ink. */
+.ring { flex: none; }
+.ringTrack { stroke: rgba(255, 255, 255, 0.08); }
+.ringArc { stroke: var(--fam, var(--text-dim)); }
+.capBar {
+  display: block;
+  width: 52px;
+  height: 3px;
+  margin: 3px auto 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.capBar > span { display: block; height: 100%; border-radius: 2px; background: var(--fam-time); }
+
+/* ── The risk stripe: a row's left edge, by how busy the system has been ───
+   Status colours, not family ones: the dataviz reference palette's warning
+   amber (#fab219) for some kills and its critical red (#d03b3b) for busy (10+
+   in 24 h, or one in the last hour). NOT the site's --warning / --danger:
+   validate_palette.js (dark, on #1b1510) put those two at ΔE 5.4 under
+   deuteranopia and 11.2 with normal vision — under both floors — where this
+   pair is 24.4 and 28.4. Their lightness sits above the chart-mark band,
+   accepted for a 4px edge (the Hunter's tiles took the same exception).
+   "Quiet" is a warm grey on purpose: no kills in the hours read is not
+   "safe", so it gets no reassuring green. No reading is a dashed edge. The
+   numbers are in the row's own Kills columns and the edge's tooltip, so the
+   colour is never the only signal. */
+.riskCell { position: relative; }
+.riskCell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--risk, transparent);
+}
+.page [data-risk="quiet"] { --risk: #5a4d3e; }
+.page [data-risk="some"] { --risk: #fab219; }
+.page [data-risk="busy"] { --risk: #d03b3b; }
+.riskCell[data-risk="unknown"]::before,
+.riskSw[data-risk="unknown"] {
+  background: repeating-linear-gradient(180deg, var(--text-faint) 0 3px, transparent 3px 6px);
+}
+.riskLegend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+  border-top: 1px solid var(--border);
+}
+.legendHead { color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--fs-2xs); }
+.riskKey { display: inline-flex; align-items: center; gap: 6px; }
+.riskSw { display: inline-block; width: 4px; height: 12px; border-radius: 1px; background: var(--risk); }
+.saferList li[data-risk] { border-left: 4px solid var(--risk); padding-left: 8px; }
+.saferList li[data-risk="unknown"] { border-left-style: dashed; border-left-color: var(--text-faint); }
+
+/* ── Gate rows: the stargate stretch into high-sec ─────────────────────── */
+/* A role tag like "via": neutral ink. The family colours are for kinds of
+   number (tiles and column headings), never a role marker. */
+.landTag {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-bright);
+  color: var(--text);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.gateHead td {
+  text-align: left !important;
+  padding: 7px 14px !important;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-bright);
+}
+.gateHop { font-size: var(--fs-xs); color: var(--text-dim); }
+.row[data-role="gate"] td { background: rgba(255, 255, 255, 0.012); }
+
+/* ── Quote beside the map ───────────────────────────────────────────────── */
+/* Side by side, the two are one height (0.119.0): the quote stretches to the
+   map, its contract preview taking up the slack, and if the quote is ever the
+   taller of the two the map grows instead (JumpRouteMap's .map is flex). */
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: stretch; }
+@container jump (min-width: 1000px) { .duo { grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); } }
+.mapSec, .quoteSec { min-width: 0; display: flex; flex-direction: column; }
+/* No quote (not a jump freighter): the map alone, the full width. */
+.solo { display: flex; flex-direction: column; min-width: 0; }
+.quoteBody { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+.quoteInputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.fieldRow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.inputMid { width: 100%; }
+.quoteWarn { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--warning); line-height: 1.45; }
+.reward {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  background: var(--hud);
+}
+.rewardLabel { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); }
+.rewardValue { font-family: var(--font-ui); font-size: 24px; font-weight: 650; color: var(--text-bright); white-space: nowrap; }
+.rewardSub { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); text-align: center; }
+.quoteLines { list-style: none; margin: 0; padding: 0; font-family: var(--font-mono); font-size: var(--fs-xs); }
+.quoteLines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  padding: 6px 2px;
+  border-top: 1px solid var(--border);
+}
+.qlLabel { font-weight: 600; color: var(--text); }
+.qlAmount { color: var(--text-bright); white-space: nowrap; text-align: right; }
+.qlDetail { grid-column: 1 / -1; font-size: var(--fs-2xs); color: var(--text-dim); }
+.quoteLines li[data-fam] .qlLabel::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--fam);
+  vertical-align: 1px;
+}
+.take { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.takeTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  text-align: center;
+  min-width: 0;
+}
+.takeValue { font-family: var(--font-ui); font-size: 17px; font-weight: 650; color: var(--text-bright); white-space: nowrap; }
+.takeSub { font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-dim); }
+/* The contract preview grows into whatever height the map leaves, so the
+   column ends with the button rather than an empty patch. */
+.contractBox { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.contractText {
+  flex: 1;
+  min-height: 96px;
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.contractBox .btnSolid { align-self: center; }
+.rates { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); border-top: 1px solid var(--border); padding-top: 8px; }
+.rates summary { cursor: pointer; color: var(--text); }
+.rateGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; margin-top: 10px; }
+.rateChecks { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 10px; }
+
+/* ── 04: tabs ───────────────────────────────────────────────────────────── */
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.tab, .tabOn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tab:hover { color: var(--text-bright); }
+.tabOn { color: var(--text-bright); border-color: var(--accent); background: var(--accent-soft); }
+.tabBadge {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text-dim);
+}
+.tabDot { color: var(--warning); letter-spacing: 0; }
+.panelNote {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  padding: 10px 14px 0;
+  text-align: center;
+}
+.spotsWrap { max-height: 420px; overflow-y: auto; }
+.spotsWrap thead th { position: sticky; top: 0; background: var(--bg-panel); z-index: 1; }
+
+/* ── Lancer sightings (0.120.0) ────────────────────────────────────────────
+   The risk stripe's critical red (#d03b3b), never alone: always the ⚠ glyph,
+   the word "Lancer" and an age beside it. A sighting within the day is
+   filled; an older one in the week is outlined. */
+.lancerTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-bright);
+  border: 1px solid #d03b3b;
+  border-radius: 3px;
+  padding: 0 4px;
+  cursor: help;
+}
+.lancerTag[data-recent="1"] { background: rgba(208, 59, 59, 0.28); }
+.lancerKey {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-bright);
+  border-bottom: 2px solid #d03b3b;
+}
+.lancerAlert { background: rgba(208, 59, 59, 0.1); border-bottom-color: rgba(208, 59, 59, 0.45); }
+.notice[data-stale="1"] { border-left-color: var(--warning); }
+/* The avoid list's chips: dashed and dimmer, so they don't read as vias. */
+.avoidChip { border-style: dashed; color: var(--text-dim); }

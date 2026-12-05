@@ -1,0 +1,461 @@
+.wrap { display: flex; flex-direction: column; gap: 1.1rem; }
+.dim { color: var(--text-dim); }
+.error { color: var(--danger); font-family: var(--font-mono); margin: 0.5rem 0; }
+.empty { composes: emptyState from global; padding: 1.5rem 0; }
+.link { color: var(--accent); text-decoration: none; background: none; border: none; padding: 0; cursor: pointer; font: inherit; }
+.link:hover { text-decoration: underline; }
+
+/* ── View nav: the shared inner-tab row (index.css innerNav) ── */
+.nav { composes: innerNav from global; }
+.navBtn { composes: innerNavBtn from global; }
+.navOn { composes: innerNavOn from global; }
+
+/* ── Feed ── */
+.filterBar { display: flex; gap: 0.4rem; position: sticky; top: 0; z-index: 2; padding: 0.4rem 0; background: var(--bg); }
+.filterBtn, .filterOn {
+  font-family: var(--font-mono); font-size: var(--fs-md); padding: 0.3rem 0.9rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-input); color: var(--text-dim); cursor: pointer;
+}
+.filterBtn:hover { color: var(--text); border-color: var(--accent-dim); }
+.filterOn { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* Active ship-class filter chip (from the Overview's Ships killed/lost rows). */
+.classChip {
+  margin-left: auto;
+  font-family: var(--font-mono); font-size: var(--fs-md); padding: 0.3rem 0.8rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-dim); background: var(--bg-input); color: var(--text); cursor: pointer;
+}
+.classChip:hover { border-color: var(--accent); color: var(--text-bright); }
+
+/* Solo toggle — sits with the All/Kills/Losses filters but is a separate axis
+   (it narrows whichever of those is active), so it reads as a toggle rather
+   than a fourth mutually-exclusive tab. */
+.soloBtn, .soloOn {
+  font-family: var(--font-mono); font-size: var(--fs-md); padding: 0.3rem 0.8rem; border-radius: var(--radius-sm);
+  border: 1px dashed var(--border); background: transparent; color: var(--text-dim); cursor: pointer;
+}
+.soloBtn:hover { color: var(--text); border-color: var(--accent-dim); }
+.soloOn { border-style: solid; border-color: var(--accent); background: var(--accent-glow); color: var(--accent); }
+
+.feed { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.row {
+  position: relative; display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 0.8rem;
+  padding: 0.55rem 0.9rem 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-panel); cursor: pointer; overflow: hidden;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.row:hover { transform: translateY(-1px); border-color: var(--accent-dim); background: color-mix(in srgb, var(--bg-panel) 82%, var(--accent) 6%); }
+.row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rowTint { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.rowKill .rowTint { background: var(--sell); }
+.rowLoss .rowTint { background: var(--danger); }
+
+.rowShip { width: 44px; height: 44px; border-radius: var(--radius-sm); object-fit: cover; background: var(--bg-input); flex: none; }
+.rowMain { min-width: 0; }
+.rowLine1 { display: flex; align-items: baseline; gap: 0.5rem; }
+.rowShipName { font-family: var(--font-mono); color: var(--text-bright); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rowClass { font-size: var(--fs-xs); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.03em; flex: none; }
+.rowLine2 { display: flex; align-items: baseline; gap: 0.55rem; margin-top: 0.15rem; min-width: 0; }
+.rowPilot { color: var(--accent); background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.85rem; white-space: nowrap; }
+.rowPilot:hover { text-decoration: underline; }
+.rowCorp { font-size: var(--fs-sm); color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.rowMeta { display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; text-align: right; flex: none; }
+.rowValue { font-family: var(--font-mono); color: var(--text-bright); font-size: 0.95rem; }
+.rowKill .rowValue { color: var(--sell); }
+.rowLoss .rowValue { color: var(--danger); }
+.rowSys { font-size: var(--fs-sm); color: var(--text); }
+.rowSub { display: flex; align-items: center; gap: 0.5rem; font-size: var(--fs-sm); }
+/* Final blow — already fetched by /list, previously dropped on the floor. */
+.rowFb {
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pill { background: var(--bg-input); border: 1px solid var(--border); border-radius: 999px; padding: 0 0.4rem; color: var(--text-dim); }
+/* Solo kills are the ones worth bragging about, so they get the accent rather
+   than the muted attacker-count pill every other row wears. */
+.soloPill {
+  background: var(--accent-glow); border: 1px solid var(--accent); border-radius: 999px;
+  padding: 0 0.45rem; color: var(--accent); font-size: var(--fs-xs); letter-spacing: 0.06em; white-space: nowrap;
+}
+
+.moreBtn { composes: uiBtn from global; align-self: center; margin-top: 0.8rem; padding: 0.4rem 1.4rem; }
+.backBtn { composes: uiBtnGhost from global; margin-bottom: 0.9rem; padding: 0.35rem 0.8rem; font-size: var(--fs-md); }
+
+/* ── Kill detail hero ── */
+.hero { position: relative; display: flex; gap: 1.2rem; align-items: center; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-panel); }
+.heroKill { border-left: 3px solid var(--sell); }
+.heroLoss { border-left: 3px solid var(--danger); }
+.heroShip { width: 150px; height: 150px; border-radius: var(--radius-sm); object-fit: cover; flex: none; background: var(--bg-input); }
+.heroInfo { min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.heroTag { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; color: var(--text-dim); display: flex; align-items: center; gap: 0.5rem; }
+.heroKill .heroTag { color: var(--sell); }
+.heroLoss .heroTag { color: var(--danger); }
+.heroShipName { font-family: var(--font-mono); color: var(--text-bright); font-size: 1.3rem; }
+.heroPilot { font-size: 0.92rem; }
+.heroStats { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: 0.4rem; font-family: var(--font-mono); font-size: 0.85rem; }
+.heroStats b { color: var(--text-bright); font-weight: 600; }
+/* Qualified for the same reason as .factRowDropped below: `.heroStats b` wins
+   against a bare `.toneDropped` on specificity. */
+.heroStats b.toneDropped { color: var(--sell); }
+
+/* Two columns: the fit card (wheel + itemized list) and a stack of cards —
+   attackers, kill details, involved, location. A single column below ~1100px
+   of viewport (the desktop zoom makes that ~880 CSS px), where the side cards
+   tile two-up under the fit and the attackers card spans the row. */
+.detailCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+.sideCol { min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+@media (max-width: 1100px) {
+  .detailCols { grid-template-columns: minmax(0, 1fr); }
+  .sideCol { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); align-items: start; }
+  .attCard { grid-column: 1 / -1; }
+}
+
+/* The page's card: the same frame the sidebar panels always had, now around
+   the fit and the attackers too. */
+.card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  padding: 0.85rem 0.95rem;
+}
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 1.6rem; margin-bottom: 0.5rem; }
+.cardHead .colHead { margin-bottom: 0; }
+
+/* The fit card lays the wheel beside the list once it is wide enough for
+   both (a single-column tablet), and stacks them otherwise. */
+.fitCard { container-type: inline-size; }
+.fitBody { display: flex; flex-direction: column; }
+@container (min-width: 40rem) {
+  .fitBody { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+}
+.slotGroups { min-width: 0; }
+
+/* Past five attackers the list scrolls inside the card. Five rows tall: an
+   attacker row is ~3.37rem (two text lines + padding, all single-line with
+   ellipsis), plus the 0.35rem gap between rows. Keep in step with
+   ATTACKERS_VISIBLE in killboardFit.js and .att / .attList below. */
+.attScroll {
+  max-height: calc(5 * 3.37rem + 4 * 0.35rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-bright) transparent;
+}
+.attScroll > li { flex-shrink: 0; }
+.attScroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+.attHint { margin: 0.45rem 0 0; font-size: var(--fs-xs); color: var(--text-faint); text-align: center; }
+.colHead {
+  composes: sectionTitle from global;
+  /* Fixed line box, so the card headings share one baseline whether
+     or not the one beside them wrapped or sits next to a button. */
+  margin: 0 0 0.5rem; line-height: 1.6rem; min-height: 1.6rem;
+}
+
+/* Dropped loot — the half of a loss somebody can still go and collect. Same
+   green the itemized list marks a dropped module with. */
+.toneDropped { color: var(--sell); }
+
+/* Facts + Involved panels in the sidebar. */
+.factPanel { composes: card; }
+.factRows { margin: 0; display: flex; flex-direction: column; gap: 0.22rem; }
+.factRow, .factRowTotal { display: flex; align-items: baseline; justify-content: space-between; gap: 0.7rem; font-size: var(--fs-md); }
+.factRow dt, .factRowTotal dt { color: var(--text-dim); flex: none; }
+.factRow dd, .factRowTotal dd { margin: 0; color: var(--text); text-align: right; font-family: var(--font-mono); min-width: 0; }
+.factRowTotal { margin-top: 0.25rem; padding-top: 0.3rem; border-top: 1px solid var(--border); }
+.factRowTotal dd { color: var(--text-bright); font-size: 0.95rem; }
+
+/* Dropped is the one number on this panel somebody can still act on — it's what
+   was left in the wreck to loot — so the whole row is tinted rather than just
+   the figure. The `dd` selector is qualified because `.factRow dd` above would
+   otherwise out-specify a bare `.toneDropped` and paint it back to body text,
+   which is exactly how this row shipped looking like every other one. */
+.factRowDropped { border-radius: var(--radius-sm); padding: 0.1rem 0.3rem; margin: 0 -0.3rem; background: color-mix(in srgb, var(--bg-panel) 88%, var(--sell) 12%); }
+.factRowDropped dt { color: color-mix(in srgb, var(--text-dim) 55%, var(--sell) 45%); }
+.factRowDropped dd, .factRowDropped dd.toneDropped { color: var(--sell); font-weight: 600; }
+
+.involvedBlock { margin-top: 0.6rem; }
+.involvedBlock:first-of-type { margin-top: 0.2rem; }
+.involvedHead { font-size: var(--fs-xs); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.2rem; }
+.involvedList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.12rem; }
+.involvedRow { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; font-size: var(--fs-md); }
+.involvedName { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.involvedCount { font-family: var(--font-mono); color: var(--text-dim); flex: none; }
+.involvedFoot { margin: 0.6rem 0 0; font-size: var(--fs-xs); color: var(--text-faint); }
+.classChips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.classPill {
+  font-size: var(--fs-xs); font-family: var(--font-mono); color: var(--text-dim);
+  border: 1px solid var(--border); border-radius: 999px; padding: 0.05rem 0.45rem; background: var(--bg-input);
+}
+.copyFit { composes: uiBtnGhost from global; padding: 0.2rem 0.7rem; font-size: var(--fs-sm); flex: none; }
+
+/* Fit by slot */
+.slotGroup { margin-bottom: 0.7rem; }
+.slotHead { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; padding: 0.2rem 0; border-bottom: 1px solid var(--border); }
+.itemList { list-style: none; padding: 0; margin: 0.25rem 0 0; }
+.item { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0; font-size: 0.84rem; }
+.itemIcon { width: 26px; height: 26px; border-radius: 4px; background: var(--bg-input); flex: none; }
+.itemName { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.itemQty { color: var(--text-dim); font-family: var(--font-mono); font-size: var(--fs-sm); flex: none; }
+.dropped { color: var(--sell); font-size: var(--fs-xs); flex: none; font-family: var(--font-mono); }
+.droppedN { margin-left: 0.1rem; }
+.itemVal { font-family: var(--font-mono); color: var(--text-dim); text-align: right; min-width: 4.5rem; margin-left: auto; flex: none; }
+
+/* Attackers */
+.attList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.att { position: relative; display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 0.6rem; padding: 0.35rem 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-panel); overflow: hidden; }
+.attFinal { border-color: var(--accent-dim); background: color-mix(in srgb, var(--bg-panel) 85%, var(--accent) 8%); }
+/* Damage share, drawn behind the row. Deliberately faint: it's a proportion at
+   a glance, and the row's text has to stay the readable thing. */
+.attBar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); opacity: 0.09; pointer-events: none; }
+.attPortrait { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--bg-input); position: relative; }
+.attInfo { min-width: 0; position: relative; }
+.attName { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; }
+.attSub { font-size: var(--fs-sm); margin-top: 0.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.attDmg { position: relative; font-family: var(--font-mono); color: var(--text); font-size: var(--fs-md); display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
+.attPct { color: var(--text-faint); font-size: var(--fs-xs); }
+.finalBadge { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--on-accent); background: var(--accent); border-radius: 999px; padding: 0 0.4rem; }
+.topBadge { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--warning); border: 1px solid var(--warning); border-radius: 999px; padding: 0 0.4rem; }
+
+/* ── Pilot page ── */
+.pilotHead { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.pilotPortrait { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--bg-input); border: 1px solid var(--border); }
+.pilotName { font-family: var(--font-mono); color: var(--text-bright); font-size: 1.35rem; }
+.pilotLinks { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.controls { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; }
+.input {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-mono);
+  padding: 0.4rem 0.65rem;
+  border-radius: var(--radius-sm);
+}
+.input:focus { outline: none; border-color: var(--accent-dim); }
+.pilotTiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.6rem; }
+.toneLoss { color: var(--danger); }
+
+.pilotShips { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+.shipBlock { min-width: 0; }
+.shipRows { list-style: none; padding: 0; margin: 0.3rem 0 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.shipRow { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+.shipName { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shipCount { font-family: var(--font-mono); color: var(--text-dim); }
+
+/* ── Mobile (phones) ── */
+@media (max-width: 640px) {
+  .wrap { gap: 0.9rem; }
+
+  /* Feed rows: tighter, and cap the meta column so the main column keeps room
+     to truncate instead of the row overflowing. */
+  .row { grid-template-columns: 38px 1fr auto; gap: 0.6rem; padding: 0.5rem 0.6rem 0.5rem 0.55rem; }
+  .rowShip { width: 38px; height: 38px; }
+  .rowShipName { font-size: 0.88rem; }
+  .rowClass { display: none; }
+  .rowValue { font-size: 0.88rem; }
+  .rowMeta { max-width: 46%; align-items: flex-end; }
+  .rowSys { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .rowSys .dim { display: none; }          /* drop the region on phones */
+  .rowCorp { display: none; }              /* pilot name is enough at this width */
+
+  /* Kill-mail hero stacks vertically. */
+  .hero { flex-direction: column; align-items: stretch; gap: 0.8rem; padding: 0.9rem; }
+  .heroShip { width: 128px; height: 128px; align-self: center; }
+  .heroInfo { align-items: center; text-align: center; }
+  .heroShipName { font-size: 1.1rem; }
+  .heroStats { justify-content: center; gap: 0.3rem 0.9rem; font-size: var(--fs-md); }
+
+  /* Fit items: keep the value on-row but let the name shrink further. */
+  .itemVal { min-width: 3.4rem; }
+  .item { font-size: var(--fs-md); }
+
+  /* Attackers: portrait + name + damage still fit; trim damage weight. */
+  .attDmg { font-size: var(--fs-sm); }
+  .attPct { font-size: var(--fs-xs); }
+  /* The attacker sub-line gained the weapon and alliance on desktop; at this
+     width the ship and corp are all that fits before the ellipsis eats the
+     rest, so drop the two that repeat elsewhere on the page. */
+  .attSub .weaponName, .attSub .allianceName { display: none; }
+
+  /* Detail sidebar: panels keep their frame but lose the roomy padding, and
+     the fact rows stay two-column (label left / value right) rather than
+     stacking — they're short enough to fit even on a 320px screen. */
+  .detailCols { gap: 0.9rem; }
+  .card { padding: 0.65rem 0.7rem; }
+  .factRow, .factRowTotal, .involvedRow { font-size: var(--fs-md); }
+  .colHead { font-size: 0.9rem; }
+  /* Long entity names must ellipsis rather than push the panel wide. */
+  .factRow dd, .factRowTotal dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .classPill { font-size: var(--fs-xs); }
+
+  /* Pilot page. */
+  .pilotHead { gap: 0.8rem; }
+  .pilotPortrait { width: 58px; height: 58px; }
+  .pilotName { font-size: 1.15rem; }
+  .pilotTiles { grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+
+  .nav, .filterBtn, .filterOn { font-size: var(--fs-md); }
+  .moreBtn { width: 100%; }
+}
+
+/* ── Feed: search, chips, day headers, ISK tiers ── */
+.filterBar { flex-wrap: wrap; align-items: center; }
+.search { position: relative; margin-left: auto; flex: 0 1 17rem; min-width: 11rem; }
+.searchInput {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+}
+.searchInput:focus { border-color: var(--accent-dim); }
+.searchMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  max-height: 22rem;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.searchHead { padding: 0.3rem 0.45rem 0.15rem; font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+.searchItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.35rem 0.45rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  text-align: left;
+  cursor: pointer;
+}
+.searchItem:hover, .searchItem:focus-visible { background: var(--bg-input); color: var(--text-bright); }
+.searchEmpty { margin: 0; padding: 0.5rem 0.45rem; color: var(--text-dim); font-size: var(--fs-md); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+.chips .classChip { margin-left: 0; }
+
+.dayGroup { display: flex; flex-direction: column; gap: 0.4rem; }
+.dayGroup + .dayGroup { margin-top: 0.7rem; }
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  padding: 0.25rem 0.1rem 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.dayName { font-family: var(--font-mono); font-size: var(--fs-base); color: var(--text-bright); }
+.dayTally { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text); }
+.dayTally b { font-weight: 600; }
+.toneKill { color: var(--sell); }
+.toneLoss { color: var(--danger); }
+
+/* A name in a row that filters the feed when clicked. Looks like text until
+   hovered, so the row doesn't read as a wall of links. */
+.rowLinkish { background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: inherit; }
+.rowLinkish:hover { text-decoration: underline; color: var(--accent); }
+
+/* ISK tiers: a quarter-billion mail gets a bigger render and figure, a
+   billion-ISK one bigger still plus a tinted panel and a badge. */
+.rowMid { grid-template-columns: 60px 1fr auto; }
+.rowMid .rowShip { width: 56px; height: 56px; }
+.rowMid .rowValue { font-size: 1.1rem; font-weight: 600; }
+.rowBig { grid-template-columns: 84px 1fr auto; padding-top: 0.75rem; padding-bottom: 0.75rem; border-color: var(--border-bright); }
+.rowBig .rowShip { width: 80px; height: 80px; }
+.rowBig .rowShipName { font-size: 1.15rem; }
+.rowBig .rowValue { font-size: 1.4rem; font-weight: 700; }
+.rowBig.rowKill { background: color-mix(in srgb, var(--bg-panel) 90%, var(--sell) 10%); }
+.rowBig.rowLoss { background: color-mix(in srgb, var(--bg-panel) 90%, var(--danger) 10%); }
+.rowBig .rowTint { width: 5px; }
+.bigPill {
+  flex: none;
+  padding: 0 0.4rem;
+  border: 1px solid var(--warning);
+  border-radius: 999px;
+  color: var(--warning);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+}
+
+/* ── Pilot page: ring + tiles, charts, hull lists ── */
+.pilotPage { display: flex; flex-direction: column; gap: 1rem; }
+.pilotPage .backBtn { align-self: flex-start; margin-bottom: 0; }
+.pilotPage .pilotHead { margin-bottom: 0; }
+.rankChip {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-size: var(--fs-md);
+  vertical-align: middle;
+}
+.pilotTop { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.8rem; align-items: stretch; }
+.pilotRing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+}
+.pilotTop .pilotTiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pilotCharts { display: flex; flex-wrap: wrap; gap: 1.1rem; }
+.pilotCharts > * { flex: 1 1 26rem; min-width: 0; }
+.pilotPage .pilotShips { margin: 0; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+.pilotPage .shipBlock {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  padding: 0.7rem 0.9rem 0.8rem;
+}
+.shipRow { grid-template-columns: 30px minmax(0, 1fr) auto; }
+.shipBody { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.shipTrack { display: block; height: 0.45rem; background: var(--bg-input); border-radius: 2px; overflow: hidden; }
+.shipBar { display: block; height: 100%; border-radius: 0 3px 3px 0; }
+.shipBarOurs { background: var(--accent); }
+.shipBarLoss { background: var(--danger); }
+
+@media (max-width: 640px) {
+  .search { flex-basis: 100%; margin-left: 0; }
+  .pilotTop { grid-template-columns: 1fr; }
+  .pilotTop .pilotTiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rowBig { grid-template-columns: 60px 1fr auto; }
+  .rowBig .rowShip { width: 56px; height: 56px; }
+  .rowBig .rowValue { font-size: 1.15rem; }
+}
+
+/* Phones: 40px touch targets (0.162.0; --tap is 0 on desktop). */
+.navBtn, .navOn { min-height: var(--tap); }

@@ -1,0 +1,65 @@
+.showcase { display: flex; flex-direction: column; gap: 0.5rem; }
+.head { composes: sectionTitle from global; }
+.dim { color: var(--text-dim); }
+
+.scroll { overflow-x: auto; padding-bottom: 0.2rem; }
+/* A row wider than the panel fades at the edge that has more, and gets a "›"
+   button (0.162.0) — a card cut at the screen's edge read as the last one. */
+.scrollWrap { position: relative; }
+.scrollWrap[data-more="right"] .scroll { mask-image: linear-gradient(to right, #000 82%, transparent); }
+.scrollWrap[data-more="left"] .scroll { mask-image: linear-gradient(to left, #000 82%, transparent); }
+.scrollWrap[data-more="both"] .scroll { mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+.more {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-bright);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.more:hover { border-color: var(--accent); color: var(--accent); }
+/* fit-content + auto margins centers the cards when the row is narrower than
+   the panel, and collapses to 0 when it overflows — so the leftmost card stays
+   reachable by scrolling (which `justify-content: center` would cut off). */
+.row { display: flex; gap: 0.6rem; width: fit-content; margin-inline: auto; }
+
+.card {
+  flex: 0 0 auto;
+  width: 9.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.5rem 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-top-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.cardKill { border-top-color: var(--sell); }
+.cardLoss { border-top-color: var(--danger); }
+.card:hover { border-color: var(--accent-dim); }
+.card:hover.cardKill { border-color: var(--sell); }
+.card:hover.cardLoss { border-color: var(--danger); }
+
+.tag { align-self: stretch; display: flex; justify-content: space-between; gap: 0.3rem; color: var(--text-dim); font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: 0.04em; }
+/* Solo kills earn a mark. The crossed swords carry it alone — a card this
+   narrow has no room for the word, and the title attribute says it. */
+.solo { color: var(--accent); font-size: var(--fs-sm); line-height: 1; }
+.render { width: 112px; height: 112px; object-fit: contain; background: var(--bg-input); border-radius: var(--radius-sm); }
+.ship { font-family: var(--font-mono); color: var(--text-bright); font-size: var(--fs-md); text-align: center; line-height: 1.15; }
+.value { font-family: var(--font-mono); font-size: var(--fs-base); font-weight: 600; }
+.valKill { color: var(--sell); }
+.valLoss { color: var(--danger); }
+.pilot { color: var(--text-dim); font-size: var(--fs-xs); text-align: center; }
+.where { color: var(--text-faint); font-family: var(--font-mono); font-size: var(--fs-2xs); text-align: center; line-height: 1.2; }

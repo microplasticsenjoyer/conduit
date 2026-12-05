@@ -1,0 +1,125 @@
+/* Home → Announcements (0.133.0). The panel keeps Home's accent-edged look;
+   each announcement is a short article with its full body. */
+.panel {
+  padding: 12px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.title { composes: sectionTitle from global; display: inline-flex; align-items: center; gap: 8px; }
+.newCount {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-dim);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+.newBtn { composes: uiBtn from global; padding: 5px 10px; }
+
+.list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.item {
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+/* Unread is marked three ways — the edge, the "New" tag and the count in the
+   heading — so color is never the only cue. */
+.item[data-unread] { border-left: 3px solid var(--accent); }
+.itemHead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.itemTitle { margin: 0; color: var(--text-bright); font-size: var(--fs-base); font-weight: 600; display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+.pin { font-size: var(--fs-sm); }
+.newTag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.meta { color: var(--text-faint); font-size: var(--fs-xs); white-space: nowrap; }
+
+.body { color: var(--text); font-size: var(--fs-md); overflow-wrap: anywhere; }
+/* A long body opens folded: a fixed height with a fade, and "Show more". */
+.body[data-folded] {
+  max-height: 11em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.plain { white-space: pre-wrap; }
+
+.itemFoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.itemFoot:empty { display: none; }
+.actions { display: inline-flex; gap: 6px; margin-left: auto; }
+.smallBtn { composes: uiBtnGhost from global; padding: 3px 9px; font-size: var(--fs-xs); }
+.dangerBtn { composes: uiBtnDanger from global; padding: 3px 9px; font-size: var(--fs-xs); }
+.linkBtn {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.linkBtn:hover { color: var(--accent); }
+.moreBtn { composes: linkBtn; margin-top: 8px; }
+
+.quiet { color: var(--text-faint); font-size: var(--fs-md); }
+/* Unknown gets its own tone — never the loss red, never the all-clear. */
+.unavailable { color: var(--text-faint); font-size: var(--fs-md); font-style: italic; }
+
+/* ── Composer (leaders) ─────────────────────────────────────────────────── */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.labelRow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.label { color: var(--text-dim); font-size: var(--fs-xs); font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.input, .textarea, .date {
+  width: 100%;
+  padding: 7px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  color: var(--text-bright);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+}
+.textarea { resize: vertical; min-height: 120px; font-family: var(--font-mono); line-height: 1.5; }
+.date { width: auto; padding: 4px 6px; color-scheme: dark; }
+.input:focus, .textarea:focus, .date:focus { border-color: var(--accent); }
+.preview {
+  min-height: 120px;
+  padding: 7px 9px;
+  background: var(--bg-panel);
+  border: 1px dashed var(--border-bright);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-md);
+}
+.formRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.check { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-size: var(--fs-md); }
+.hint { color: var(--text-faint); font-size: var(--fs-xs); }
+.formActions { display: flex; gap: 8px; }
+.saveBtn { composes: uiBtnSolid from global; padding: 6px 14px; }
+.cancelBtn { composes: uiBtnGhost from global; padding: 6px 14px; }
+
+@media (max-width: 600px) {
+  .meta { white-space: normal; }
+}
+
+/* Phones: 40px touch targets (0.162.0; --tap is 0 on desktop). */
+.smallBtn, .dangerBtn, .newBtn { min-height: var(--tap); }

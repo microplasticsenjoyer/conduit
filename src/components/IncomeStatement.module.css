@@ -1,0 +1,486 @@
+/* Income Statement — red/green color-coded variant of the Fund layout.
+ * Self-contained: the base styles below were copied from Fund.module.css so a
+ * Fund restyle can never silently change this screen (they used to be
+ * cross-imported). Buttons/error compose the shared index.css vocabulary. */
+
+/* ── base (formerly inherited from Fund.module.css) ────────────────────── */
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.subtitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+.btn { composes: uiBtn from global; padding: 7px 16px; font-size: var(--fs-xs); letter-spacing: 0.12em; }
+
+.btnGhost {
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+.btnGhost:hover:not(:disabled) { background: rgba(255,255,255,0.04); border-color: var(--border-bright); color: var(--text); }
+
+.actionGroup {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.panelLeadership { border-color: var(--accent-dim); }
+.panelTitle { composes: sectionTitle from global; }
+.panelSubtitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.table th {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text);
+  text-align: center;
+}
+.table td.right { text-align: right; }
+/* Every month's ledger is its own table; fixed column widths keep their
+   columns lined up down the page instead of each sizing to its own rows.
+   (Notes takes what's left; Actions, leaders only, is last.) */
+.table { table-layout: fixed; min-width: 860px; }
+.table th:nth-child(1) { width: 19%; }
+.table th:nth-child(2) { width: 11%; }
+.table th:nth-child(3) { width: 17%; }
+.table th:nth-child(4) { width: 12%; }
+.table th:nth-child(5) { width: 14%; }
+.table th.actionsCell,
+.table th:nth-child(7) { width: 96px; }
+/* Dates and amounts never break mid-value ("Nov 15, 2026, / 19:04"). */
+.table td.nowrap { white-space: nowrap; }
+.dim { color: var(--text-dim); }
+
+.fieldRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.input,
+.select,
+.textarea {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  padding: 8px 10px;
+  width: 100%;
+  transition: border-color 0.15s;
+  outline: none;
+}
+.input:focus,
+.select:focus,
+.textarea:focus { border-color: var(--accent-dim); }
+.textarea { resize: vertical; min-height: 60px; }
+.formActions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.helperText {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+.inlineForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.error { composes: errorBanner from global; padding: 10px 14px; font-size: var(--fs-sm); }
+.success {
+  background: rgba(95,211,138,0.08);
+  border: 1px solid rgba(95,211,138,0.3);
+  border-radius: var(--radius-sm);
+  color: var(--sell);
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.empty { composes: emptyState from global; }
+
+@media (max-width: 640px) {
+  .panel { padding: 16px 14px; }
+  .table th, .table td { padding: 6px 8px; }
+}
+
+/* ── income-statement specific ─────────────────────────────────────────── */
+
+.wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Color-coded amounts ---------------------------------------------------- */
+
+.amountInflow {
+  color: var(--sell);
+  font-weight: 700;
+}
+
+.amountOutflow {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* Direction badge — bigger and more obvious than the Fund kind badge */
+
+.dirBadge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  padding: 2px 9px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  min-width: 64px;
+  text-align: center;
+}
+
+.dirInflow {
+  color: var(--sell);
+  background: rgba(95, 211, 138, 0.14);
+  border: 1px solid rgba(95, 211, 138, 0.5);
+  border-radius: var(--radius-sm);
+}
+
+.dirOutflow {
+  color: var(--danger);
+  background: rgba(242, 119, 107, 0.14);
+  border: 1px solid rgba(242, 119, 107, 0.5);
+  border-radius: var(--radius-sm);
+}
+
+/* Row-level color coding — subtle tint so a glance reveals direction */
+
+/* The colored edge is the row's first cell only: on every cell it drew a
+   green or red rule between each column. */
+.rowInflow td { background: rgba(95, 211, 138, 0.04); }
+.rowInflow td:first-child { padding-left: 12px; border-left: 3px solid rgba(95, 211, 138, 0.55); }
+
+.rowOutflow td { background: rgba(242, 119, 107, 0.04); }
+.rowOutflow td:first-child { padding-left: 12px; border-left: 3px solid rgba(242, 119, 107, 0.55); }
+
+/* Colored value text. Applied as a direct className since descendant
+ * selectors don't cross CSS-module boundaries. */
+.valueInflow { color: var(--sell); }
+.valueOutflow { color: var(--danger); }
+
+/* YTD strip — compact one-line summary above the month ledgers */
+
+.ytdStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.periodControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.periodTotals {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.ytdValue {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+/* Month section header — month label on left, totals on right */
+
+.monthHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.monthLabel {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.monthTotals {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Charts row — stacked bars + cumulative line side by side, donuts below */
+
+.chartsRow {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 20px;
+}
+
+.chartPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chartTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* One row of filters on desktop: the shared .select/.input are width 100%,
+   which stacked three full-width boxes above the ledger. */
+.filterBar > select,
+.filterBar > input {
+  width: auto;
+  flex: 0 1 220px;
+  min-width: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+@media (max-width: 640px) {
+  .filterBar > select,
+  .filterBar > input { flex: 1 1 100%; }
+}
+
+.loadMoreRow {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 12px;
+}
+
+/* Scrollable table body — applied only when a month has many entries */
+
+.scrollBody {
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.scrollBody thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  z-index: 1;
+}
+
+.scrollFooter {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-top: 6px;
+  text-align: right;
+}
+
+/* Sortable column headers */
+
+.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.sortable:hover {
+  color: var(--accent);
+}
+.sortArrow {
+  margin-left: 4px;
+  color: var(--text-dim);
+}
+.sortActive {
+  color: var(--accent);
+}
+
+/* Edit / delete icon buttons */
+
+.actionsCell {
+  white-space: nowrap;
+  width: 1px;
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin: 0 2px;
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 1;
+  transition: color 0.1s, border-color 0.1s, background 0.1s;
+}
+.iconBtn:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-glow);
+}
+.iconBtnDanger:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: rgba(242, 119, 107, 0.08);
+}
+
+.editingRow td {
+  background: rgba(255, 139, 74, 0.05) !important;
+  border-left-color: var(--accent) !important;
+}
+
+.editInput {
+  width: 100%;
+  background: var(--bg-input);
+  color: var(--text);
+  border: 1px solid var(--border-bright);
+  padding: 3px 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  border-radius: 2px;
+}
+.editInput:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.editedMark {
+  display: inline-block;
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* Tighten on narrow screens. */
+@media (max-width: 900px) {
+  .chartsRow { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .wrap { max-width: 100%; }
+  .monthTotals { font-size: var(--fs-xs); gap: 6px; }
+  .monthLabel { font-size: var(--fs-md); }
+  .toast { left: 16px; right: 16px; bottom: 16px; }
+}

@@ -1,0 +1,289 @@
+.header {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #1c140c 0%, var(--bg) 100%);
+}
+
+.inner {
+  /* The wide column's width (App.module.css .mainWide), so the logo and the
+     character chip line up with the menu bar and the page under them. */
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 16px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.logoImg {
+  height: 72px;
+  width: auto;
+  display: block;
+  margin-right: 14px;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.logoTitle {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 400; /* it's an h1 now (document outline) — keep the wordmark weight */
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.logoAccent { color: var(--accent); text-shadow: 0 0 20px var(--accent-glow); }
+.logoDash { color: var(--text-dim); }
+.logoMain { color: var(--text-bright); }
+
+.sub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Ctrl/⌘+K palette trigger — a discoverable handle for the keyboard shortcut.
+   In the one-row bar it reads as a search field (0.163.0). */
+.paletteBtn {
+  composes: uiBtnGhost from global;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.paletteText { display: none; }
+/* The phone header's Copy link (0.174.0): the emoji draws larger than ⌕. */
+.shareGlyph { font-size: 0.8em; line-height: 1; }
+.header[data-bar] .paletteBtn { min-width: 11rem; justify-content: flex-start; }
+.header[data-bar] .paletteText { display: inline; flex: 1; text-align: left; }
+.paletteBtn:hover { color: var(--text); }
+.paletteKey {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  padding: 1px 5px;
+  border: 1px solid var(--border-bright);
+  border-radius: 4px;
+  color: var(--text-faint);
+}
+@media (max-width: 640px) {
+  .paletteKey { display: none; }
+}
+
+.charRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px 4px 4px;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.chip:hover { border-color: var(--border-bright); background: rgba(255, 255, 255, 0.02); }
+.chip[aria-expanded="true"] { border-color: var(--accent-dim); background: rgba(255, 139, 74, 0.04); }
+
+.portrait {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-bright);
+  object-fit: cover;
+}
+
+.charName {
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.caret {
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+  letter-spacing: 0;
+  margin-left: 2px;
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  min-width: 180px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 0 0 var(--radius) var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  z-index: 30;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.menuItem {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.menuItem:hover {
+  color: var(--accent);
+  background: rgba(255, 139, 74, 0.05);
+}
+
+.menuItemDanger { color: var(--text-dim); }
+.menuItemDanger:hover {
+  color: var(--danger);
+  background: rgba(242, 119, 107, 0.06);
+}
+
+.menuDivider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+@media (min-width: 768px) {
+  .inner {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .inner {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  /* Phones: shrink the brand block so the header doesn't eat the viewport. */
+  .logoImg { height: 44px; margin-right: 10px; }
+  .logoTitle { font-size: 20px; }
+  .brandText { gap: 3px; }
+}
+
+.scanline {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 30%, var(--accent-dim) 70%, transparent 100%);
+  opacity: 0.22;
+}
+
+/* ── The one-row bar (0.163.0), signed in ───────────────────────────────────
+   Desktop: logo · menus · search · EVE clock · portrait, 56px tall. The menus
+   fill the row's height so their underline sits on the header's bottom edge. */
+.header[data-bar] .inner {
+  min-height: 56px;
+  padding-top: 0;
+  padding-bottom: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 24px;
+}
+.header[data-bar] .brand { flex-direction: row; align-items: center; gap: 12px; flex-shrink: 0; }
+.header[data-bar] .logoImg { height: 32px; margin-right: 10px; }
+.header[data-bar] .logoTitle { font-size: 20px; }
+.navSlot { flex: 1 1 auto; min-width: 0; display: flex; align-items: stretch; }
+.header[data-bar] .charRow { margin-left: auto; align-self: center; }
+.header[data-bar] .chip { padding: 3px 10px 3px 3px; }
+.header[data-bar] .portrait { width: 28px; height: 28px; }
+
+/* The open page's name: the phone bar's title (the desktop bar shows the
+   menus instead, and the page header says the page). */
+.pageName { display: none; }
+.clock { display: inline-flex; }
+
+@media (max-width: 640px) {
+  .header[data-bar] .inner {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 12px;
+  }
+  .header[data-bar] .logoImg { height: 30px; margin-right: 0; }
+  .header[data-bar] .brandText { display: none; }
+  .header[data-bar] .brand { min-width: 0; flex: 1 1 auto; gap: 10px; }
+  .header[data-bar] .pageName { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .pageTitle {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pageGroup { font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-dim); }
+  .header[data-bar] .paletteBtn { min-height: 40px; min-width: 40px; justify-content: center; font-size: 18px; }
+  .header[data-bar] .paletteText { display: none; }
+  .header[data-bar] .clock { display: none; }
+  .header[data-bar] .chip { padding: 2px; border-color: transparent; }
+  .header[data-bar] .portrait { width: 36px; height: 36px; }
+  .header[data-bar] .charName,
+  .header[data-bar] .caret { display: none; }
+}
+
+/* Narrower desktops (0.163.0). The 1.25 desktop zoom leaves ~1024 layout px in
+   a 1280px window, so the row sheds its extras before the menus can collide
+   with the right side: the search label and your name first, then the clock,
+   and below that the menus take a second row (they never slide under). */
+@media (min-width: 641px) and (max-width: 1500px) {
+  .header[data-bar] .paletteBtn { min-width: 0; }
+  .header[data-bar] .paletteText,
+  .header[data-bar] .charName { display: none; }
+}
+@media (min-width: 641px) and (max-width: 1180px) {
+  .header[data-bar] .clock { display: none; }
+}
+@media (min-width: 641px) and (max-width: 1020px) {
+  .header[data-bar] .inner { flex-wrap: wrap; row-gap: 0; }
+  .header[data-bar] .brand { min-height: 56px; }
+  .navSlot { order: 3; flex-basis: 100%; min-height: 44px; }
+}

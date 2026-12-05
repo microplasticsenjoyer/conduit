@@ -1,0 +1,72 @@
+/* Location panel on a kill mail — the geography block plus its one-jump map. */
+
+.wrap {
+  display: flex; flex-direction: column; gap: 0.6rem;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-panel); padding: 0.85rem 0.95rem;
+}
+@media (max-width: 640px) { .wrap { padding: 0.65rem 0.7rem; } }
+
+/* The same orange section title every other card on the kill page opens
+   with (Killboard's .colHead), on the same line box. */
+.head { composes: sectionTitle from global; margin: 0; line-height: 1.6rem; min-height: 1.6rem; }
+
+/* The map is the panel's centrepiece: centred, and capped so it doesn't
+   balloon when the sidebar goes full width at tablet size. */
+.mapWrap { display: flex; justify-content: center; }
+
+.rows { margin: 0; display: flex; flex-direction: column; gap: 0.22rem; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.7rem; font-size: var(--fs-md); }
+.row dt { color: var(--text-dim); flex: none; }
+.row dd { margin: 0; color: var(--text); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sysName { color: var(--text-bright); font-family: var(--font-mono); }
+.sec { font-family: var(--font-mono); margin-left: 0.4rem; }
+
+/* Security colours. Shared reading of the boundary with the Universe Map:
+   EVE rounds to one decimal, so 0.45 prints as 0.5 and is high-sec. */
+.sec_high, .dot_high { color: var(--sell); }
+.sec_low, .dot_low { color: var(--warning); }
+.sec_null, .dot_null { color: var(--danger); }
+.sec_unknown, .dot_unknown { color: var(--text-dim); }
+
+.map { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+
+.gate { stroke: var(--border); stroke-width: 1; }
+.dot { fill: currentColor; stroke: var(--bg-panel); stroke-width: 1.5; }
+.dot_high { color: var(--sell); }
+.dot_low { color: var(--warning); }
+.dot_null { color: var(--danger); }
+.dot_unknown { color: var(--text-dim); }
+
+.node:hover .dot { stroke: var(--accent); }
+.node:hover .nodeLabel { fill: var(--text-bright); }
+
+/* Must stay in step with MAP_GEOM.fontSize/charW in killboardMap.js — mapBox
+   sizes the viewBox from those, and a larger font here would clip the names it
+   made room for. */
+.nodeLabel { fill: var(--text-dim); font-size: var(--fs-2xs); font-family: var(--font-mono); }
+
+/* The kill system itself: a halo so it reads as the centre even in a dense
+   neighbourhood, and its own security colour like every other node. */
+.homeHalo { fill: none; stroke: var(--accent); stroke-width: 1; opacity: 0.55; }
+.home { fill: currentColor; stroke: var(--accent); stroke-width: 1.5; }
+.homeLabel { fill: var(--text-bright); font-size: var(--fs-xs); font-family: var(--font-mono); }
+
+.links { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.linkBtn {
+  composes: uiBtnGhost from global;
+  padding: 0.25rem 0.6rem; font-size: var(--fs-sm); text-decoration: none;
+}
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .wrap { padding: 0.6rem 0.65rem; gap: 0.5rem; }
+  .head { font-size: 0.9rem; }
+  .row { font-size: var(--fs-md); }
+  /* The map's viewBox is sized to its labels, so letting it use the full
+     column width keeps the names at a readable size rather than shrinking
+     them to fit a cap meant for the desktop sidebar. */
+  .map { max-width: 100%; }
+  .linkBtn { font-size: var(--fs-xs); padding: 0.22rem 0.55rem; }
+}

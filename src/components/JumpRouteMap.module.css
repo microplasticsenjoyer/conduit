@@ -1,0 +1,122 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Jump Planner — route map (0.118.0). The site's palette, no new hues:
+   security in EVE's own colours (the background dots and each stop), the
+   brand orange for the route and the corp's cyno spots, --danger only for
+   kills (always with a number in the tooltip, and ⚔ for the last hour), and
+   ink for everything else — the stargates included: the Universe Map's cool
+   grey, brighter for a gate over a region border where Dotlan uses purple
+   (our one purple, --insurgency, already means something on the maps).
+   ───────────────────────────────────────────────────────────────────────── */
+
+.wrap { container-type: inline-size; container-name: jumpmap; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.mapBox { position: relative; flex: 1; display: flex; flex-direction: column; background: #07090c; border-bottom: 1px solid var(--border); }
+/* 520px tall, growing (never shrinking) when the column beside it — the
+   hauling quote — is the taller of the two. */
+.map {
+  display: block;
+  width: 100%;
+  height: 520px;
+  flex: 1 0 auto;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.map:active { cursor: grabbing; }
+@container jumpmap (max-width: 640px) { .map { height: 360px; } }
+
+.regions { pointer-events: none; }
+.regionName {
+  fill: var(--text-dim);
+  opacity: 0.7;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.gate { fill: none; stroke: rgba(214, 226, 236, 0.13); pointer-events: none; }
+.gateCross { fill: none; stroke: rgba(214, 226, 236, 0.34); pointer-events: none; }
+.bgDots { stroke: none; opacity: 0.4; pointer-events: none; }
+
+/* Strong enough to read at a glance (0.141.1); the dash is set in screen pixels from the component. */
+.range { fill: var(--accent); fill-opacity: 0.035; stroke: var(--accent); stroke-opacity: 0.5; pointer-events: none; }
+.rangeOn { fill: var(--accent); fill-opacity: 0.06; stroke: var(--accent); stroke-opacity: 0.55; pointer-events: none; }
+
+/* Kills are rings, not filled dots (0.141.1): the background's null-sec systems are red dots too. */
+.danger { fill: var(--danger); fill-opacity: 0.1; stroke: var(--danger); stroke-opacity: 0.85; }
+
+.routeLine { fill: none; stroke: var(--accent); stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+/* The stargate stretch into a high-sec destination (0.119.0): the route's orange, dotted and straight. */
+.gatePathLine { fill: none; stroke: var(--accent); stroke-opacity: 0.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.saferLine { fill: none; stroke: var(--text); stroke-opacity: 0.7; stroke-linejoin: round; pointer-events: none; }
+.legLabels text { paint-order: stroke; stroke: #07090c; stroke-linejoin: round; }
+.legLy { fill: var(--text-dim); font-family: var(--font-mono); pointer-events: none; }
+.legTight { fill: var(--warning); font-family: var(--font-mono); font-weight: 700; pointer-events: none; }
+
+.spot { fill: none; stroke: var(--accent); }
+
+.stop { stroke: #0b0908; }
+.stopOn { stroke: var(--text-bright); }
+.stopEnd { stroke: var(--accent); }
+.stopFocusable { cursor: pointer; outline: none; }
+.stopFocusable:focus-visible circle { stroke: var(--text-bright); }
+.hotRing { fill: none; stroke: var(--danger); animation: hotPulse 1.6s ease-in-out infinite; }
+@keyframes hotPulse {
+  0%, 100% { stroke-opacity: 0.95; }
+  50% { stroke-opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hotRing { animation: none; }
+}
+
+.alt { fill: #07090c; stroke: var(--text-bright); cursor: pointer; outline: none; }
+.alt:hover, .alt:focus-visible { fill: var(--accent); }
+
+.labels text { paint-order: stroke; stroke: #07090c; stroke-linejoin: round; pointer-events: none; font-family: var(--font-mono); }
+.stopLabel { fill: var(--text-bright); font-weight: 700; }
+.altLabel { fill: var(--text); }
+
+.controls { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.ctrl {
+  composes: uiBtnGhost from global;
+  padding: 3px 8px;
+  font-size: var(--fs-xs);
+  background: rgba(7, 9, 12, 0.8);
+}
+/* The route is framed tight, so on a narrow map its top stop can sit right
+   under the buttons: there they get a row of their own under the map. */
+@container jumpmap (max-width: 640px) {
+  .controls { position: static; padding: 6px 8px; }
+}
+
+/* ── Legend ─────────────────────────────────────────────────────────────── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.swRoute, .swSafer, .swGate, .swRange, .swDanger, .swHot, .swSpot, .swGatePath, .swLancer, .swSec { display: inline-block; flex: none; }
+.swGatePath { width: 18px; height: 0; border-top: 2px dotted var(--accent); }
+.swRoute { width: 18px; height: 3px; background: var(--accent); border-radius: 2px; }
+.swSafer { width: 18px; height: 0; border-top: 2px dashed var(--text); opacity: 0.8; }
+.swGate { width: 18px; height: 0; border-top: 1px solid rgba(214, 226, 236, 0.5); }
+.swRange { width: 12px; height: 12px; border: 1px dashed var(--accent); border-radius: 50%; }
+.swDanger { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--danger); background: rgba(242, 119, 107, 0.12); box-sizing: border-box; }
+.swSec { display: inline-flex; gap: 2px; }
+.swSecDot { width: 5px; height: 5px; border-radius: 50%; opacity: 0.8; }
+.swHot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--danger); }
+.swSpot { width: 8px; height: 8px; border: 1.5px solid var(--accent); transform: rotate(45deg); }
+.caption { flex-basis: 100%; margin: 4px 0 0; text-align: center; color: var(--text-faint); line-height: 1.5; }
+
+/* Lancer sightings (0.120.0): the risk stripe's critical red, with the ⚠ in
+   the legend and the planner's row chips saying the same in words. */
+.lancerMark { fill: #d03b3b; stroke: var(--bg-panel); }
+.swLancer { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #d03b3b; }

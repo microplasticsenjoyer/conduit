@@ -1,0 +1,45 @@
+/* Sits in the Overview's gauge row beside two RingGauges, so it mirrors their
+   tile shape: centred column, metric label then caption underneath. The bar
+   block is sized to the ring's diameter (104px) so the row's baselines line
+   up instead of the odd tile out floating. */
+.compare {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.6rem;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 15rem;
+  min-height: 104px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr 2.4rem;
+  align-items: center;
+  gap: 0.4rem;
+}
+.name { font-family: var(--font-mono); color: var(--text-dim); font-size: var(--fs-xs); }
+.track {
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.bar { display: block; height: 100%; border-radius: 999px; min-width: 2px; }
+.barOurs { background: var(--accent); }
+.barTheirs { background: var(--buy); }
+
+.val { font-family: var(--font-mono); font-size: 0.85rem; text-align: right; }
+.valOurs { color: var(--accent); }
+.valTheirs { color: var(--buy); }
+
+.label { font-family: var(--font-mono); color: var(--text); font-size: var(--fs-md); }
+.sub { color: var(--text-dim); font-size: var(--fs-xs); }

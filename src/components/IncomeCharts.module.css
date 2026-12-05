@@ -1,0 +1,185 @@
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-height: 100px;
+}
+
+/* Monthly bars + cumulative balance (0.145.0): the Trust Fund chart's
+   pattern — readout on top, an SVG stretched to the box, and labels / dots in
+   HTML over it so text never stretches. */
+.chartBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.readout {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.5em;
+}
+.readout strong { color: var(--text-bright); font-weight: 600; margin-right: 4px; }
+.readoutDim { color: var(--text-dim); }
+.inflowText { color: var(--sell); }
+.outflowText { color: var(--danger); }
+
+.plot { position: relative; height: 150px; }
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+  border-radius: var(--radius-sm);
+}
+.svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.grid { stroke: var(--border); stroke-dasharray: 3 4; stroke-width: 1; }
+.baseline { stroke: var(--border-bright); stroke-width: 1; }
+.crosshair { stroke: var(--text-faint); stroke-width: 1; stroke-dasharray: 2 3; }
+.gridLabel,
+.gridLabelBelow {
+  position: absolute;
+  left: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+.gridLabel { transform: translateY(-120%); }
+.gridLabelBelow { transform: translateY(20%); }
+
+/* The month under the pointer gets a faint band; the rest dim a little so it
+   stands out. */
+.bandHi { fill: var(--accent-soft); }
+.barInflow  { fill: var(--sell); opacity: 0.6; transition: opacity 0.12s; }
+.barOutflow { fill: var(--danger); opacity: 0.6; transition: opacity 0.12s; }
+.barOn .barInflow,
+.barOn .barOutflow { opacity: 0.95; }
+.netDotPos,
+.netDotNeg {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--bg-panel);
+  pointer-events: none;
+}
+.netDotPos { background: var(--text-bright); }
+.netDotNeg { background: var(--text-bright); outline: 1.5px solid var(--danger); }
+
+.monthAxis,
+.endAxis {
+  display: flex;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+}
+.monthAxis > span { flex: 1 1 0; text-align: center; min-width: 0; overflow: hidden; }
+.monthOn { color: var(--text-bright); }
+.endAxis { justify-content: space-between; }
+
+/* Cumulative balance: green while the corp is up overall, red when down. */
+.trendUp { --trend: var(--sell); }
+.trendDown { --trend: var(--danger); }
+.gradTop { stop-color: var(--trend, var(--sell)); stop-opacity: 0.32; }
+.gradBottom { stop-color: var(--trend, var(--sell)); stop-opacity: 0; }
+.trendLine {
+  fill: none;
+  stroke: var(--trend, var(--sell));
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--trend, var(--sell));
+  box-shadow: 0 0 0 2px var(--bg-panel);
+  pointer-events: none;
+}
+
+/* Donuts */
+.donutRow {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+.donutWrap {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.donutTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.donutBody {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.donutCenter {
+  fill: var(--text-bright);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+.donutCenterSub {
+  fill: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.legend li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(46, 74, 94, 0.2);
+}
+.legend li:last-child { border-bottom: none; }
+.swatch {
+  width: 8px;
+  height: 8px;
+  display: block;
+  border-radius: 1px;
+}
+.legendCat {
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.legendAmt {
+  color: var(--text-dim);
+  text-align: right;
+}
