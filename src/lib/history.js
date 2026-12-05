@@ -2,7 +2,7 @@
 // per device so corp mates can find their previous quotes without
 // bookmarking every link. Lives in localStorage; never sent to the server.
 
-const KEY = "praxis:appraisalHistory";
+const KEY = "conduit:appraisalHistory";
 const MAX_ENTRIES = 25;
 
 function safeRead() {

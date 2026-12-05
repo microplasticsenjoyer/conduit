@@ -13,8 +13,19 @@
 
 .mainWide { max-width: 1500px; }
 
+/* The menu bar: the header's width on every page, so it never shifts when a
+   page uses the narrow column. <main> below it supplies the 24px gap. */
+.navWrap {
+  max-width: 1500px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 20px 0;
+}
+.navWrap + .main { padding-top: 20px; }
+
 @media (min-width: 768px) {
-  .main {
+  .main,
+  .navWrap {
     padding-left: 32px;
     padding-right: 32px;
   }
@@ -28,7 +39,7 @@
 
 .loading {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
   color: var(--accent-dim);
   letter-spacing: 0.1em;
   padding: 40px 0;
@@ -39,13 +50,31 @@
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
 .error {
-  background: rgba(255, 68, 68, 0.08);
-  border: 1px solid rgba(255, 68, 68, 0.3);
-  color: #ff6b6b;
+  background: rgba(242, 119, 107, 0.08);
+  border: 1px solid rgba(242, 119, 107, 0.3);
+  color: var(--danger);
   padding: 12px 16px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
 }
+.retryBtn {
+  background: transparent;
+  border: 1px solid rgba(242, 119, 107, 0.5);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  padding: 4px 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.retryBtn:hover { background: rgba(242, 119, 107, 0.12); }
+.retryBtn:disabled { opacity: 0.5; cursor: default; }
 
 .footer {
   border-top: 1px solid var(--border);
@@ -55,10 +84,49 @@
   justify-content: center;
   gap: 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   letter-spacing: 0.04em;
 }
 
 .footer a { color: var(--accent-dim); text-decoration: none; transition: color 0.15s; }
 .footer a:hover { color: var(--accent); }
+
+/* Version number doubles as the entry point to the About screen. */
+.versionBtn {
+  background: none; border: none; padding: 0; margin: 0;
+  font-family: inherit; font-size: inherit; color: inherit;
+  letter-spacing: inherit;
+  cursor: pointer; transition: color 0.15s;
+}
+.versionBtn:hover { color: var(--accent); text-decoration: underline; }
+
+/* The tab-layout switch and its separator. Phones always get the bottom tab
+   bar (0.163.0), so there is nothing to switch there. */
+.footerLayout { display: inline-flex; align-items: center; gap: 12px; }
+.footer { flex-wrap: wrap; row-gap: 6px; }
+
+/* Room for the phone's bottom tab bar (0.163.0), so the footer isn't under it. */
+.app[data-bottomnav] {
+  --bottom-bar: calc(56px + env(safe-area-inset-bottom));
+  padding-bottom: var(--bottom-bar);
+}
+
+@media (max-width: 640px) {
+  .footerLayout { display: none; }
+  /* Two centered lines rather than three ragged columns (0.162.0): the
+     version and Tears on top, the price sources under them. */
+  .footer { flex-wrap: wrap; row-gap: 6px; }
+  .footerSepPrices { display: none; }
+  .footerPrices { order: 2; flex-basis: 100%; text-align: center; }
+}
+
+/* Appraise: the note under results when a paste names abyssal modules without
+   chat links (0.166.0). */
+.abyssalHint {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  line-height: 1.6;
+}
